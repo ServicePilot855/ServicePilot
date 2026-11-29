@@ -2180,6 +2180,54 @@ abstract class AppLocalizations {
   /// **'Suspended'**
   String get adminAccountStatusSuspended;
 
+  /// No description provided for @adminBookingLookupTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Find a booking'**
+  String get adminBookingLookupTitle;
+
+  /// No description provided for @adminBookingLookupInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a valid booking reference.'**
+  String get adminBookingLookupInvalid;
+
+  /// No description provided for @adminBookingLookupResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking summary'**
+  String get adminBookingLookupResult;
+
+  /// No description provided for @adminBookingLookupProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'Provider'**
+  String get adminBookingLookupProvider;
+
+  /// No description provided for @adminBookingLookupStatus.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get adminBookingLookupStatus;
+
+  /// No description provided for @adminBookingLookupEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'No booking found for this ID.'**
+  String get adminBookingLookupEmpty;
+
+  /// No description provided for @adminBookingLookupDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Only active Platform Admins can look up bookings.'**
+  String get adminBookingLookupDenied;
+
+  /// No description provided for @adminBookingLookupError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not look up the booking. Please try again.'**
+  String get adminBookingLookupError;
+
   /// No description provided for @adminPendingProvidersSection.
   ///
   /// In en, this message translates to:

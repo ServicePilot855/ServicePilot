@@ -639,9 +639,7 @@ service cloud.firestore {
       // User registration and account PII belong strictly to the owner and Platform Admins.
       allow get: if isOwner(userId) || isAdmin();
       // Support searches require admin access even for a query for one's own ID.
-      allow list: if isAdmin() &&
-        (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
-          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active');
+      allow list: if isActiveAdmin();
 
       // Create: User themselves or platform admin.
       // Privilege escalation protection: non-admins cannot assign themselves the 'admin' role.
@@ -991,13 +989,16 @@ service cloud.firestore {
       }
 
       // Providers and technicians can read private details after acceptance.
-      allow read: if isAuthenticated() &&
-                     (
-                       resource.data.customerId == request.auth.uid ||
-                       (resource.data.status in ['confirmed', 'assigned', 'in_progress', 'completed'] &&
-                         (ownsBookingInbox(resource.data.providerId) || isAssignedBookingTechnician(resource.data))) ||
-                       isAdmin()
-                     );
+      function canReadAsBookingParty() {
+        return isAuthenticated() && (
+          resource.data.customerId == request.auth.uid ||
+          (resource.data.status in ['confirmed', 'assigned', 'in_progress', 'completed'] &&
+            (ownsBookingInbox(resource.data.providerId) || isAssignedBookingTechnician(resource.data)))
+        );
+      }
+
+      allow get: if isAdmin() || canReadAsBookingParty();
+      allow list: if isActiveAdmin() || canReadAsBookingParty();
 
       // Create: Authenticated customer setting request.resource.data.customerId == request.auth.uid,
       // with initial status 'pending', or platform admin.

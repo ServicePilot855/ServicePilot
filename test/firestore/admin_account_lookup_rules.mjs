@@ -40,20 +40,20 @@ async function account(role, status = 'active', email = `${crypto.randomUUID()}@
   return user;
 }
 
-function lookup(id, token, status = 200) {
+function lookup(id, token, status = 200, collection = 'users', fields = ['role', 'status']) {
   return request(`${documents}:runQuery`, {
     method: 'POST',
     token,
     status,
     body: {
       structuredQuery: {
-        select: { fields: [{ fieldPath: 'role' }, { fieldPath: 'status' }] },
-        from: [{ collectionId: 'users' }],
+        select: { fields: fields.map(fieldPath => ({ fieldPath })) },
+        from: [{ collectionId: collection }],
         where: {
           fieldFilter: {
             field: { fieldPath: '__name__' },
             op: 'EQUAL',
-            value: { referenceValue: `${root}/users/${id}` },
+            value: { referenceValue: `${root}/${collection}/${id}` },
           },
         },
         limit: 1,
@@ -84,3 +84,38 @@ await lookup(customer.localId, undefined, 403);
 await request(`${documents}/users/${customer.localId}`, { token: customer.idToken });
 
 console.log('Admin lookup projection, empty result, denied roles, and owner profile access passed.');
+
+const bookingId = `support-${crypto.randomUUID()}`;
+const bookingUrl = `${documents}/bookings/${bookingId}`;
+const bookingFields = {
+  status: { stringValue: 'confirmed' },
+  providerId: { stringValue: 'provider-1' },
+  providerName: { stringValue: 'Demo Plumbing' },
+};
+const before = await request(bookingUrl, {
+  method: 'PATCH',
+  token: 'owner',
+  body: { fields: {
+    ...bookingFields,
+    customerId: { stringValue: customer.localId },
+    address: { stringValue: 'Private address' },
+    description: { stringValue: 'Private problem description' },
+  } },
+});
+
+function lookupBooking(id, token, status) {
+  return lookup(id, token, status, 'bookings', ['status', 'providerId', 'providerName']);
+}
+
+const [bookingMatch] = await lookupBooking(bookingId, admin.idToken);
+assert.deepEqual(bookingMatch.document.fields, bookingFields);
+const missingBooking = await lookupBooking('missing-booking', admin.idToken);
+assert.ok(missingBooking.every(result => !result.document));
+const otherCustomer = await account('homeowner');
+await lookupBooking(bookingId, suspended.idToken, 403);
+await lookupBooking(bookingId, otherCustomer.idToken, 403);
+await lookupBooking(bookingId, unverified.idToken, 403);
+await lookupBooking(bookingId, undefined, 403);
+assert.deepEqual(await request(bookingUrl, { token: customer.idToken }), before);
+
+console.log('Read-only booking support summary, empty result, denied roles, and normal owner access passed.');
