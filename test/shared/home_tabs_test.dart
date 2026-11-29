@@ -1,3 +1,4 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -225,5 +226,28 @@ void main() {
     await tester.tap(cards.at(0));
     await tester.pumpAndSettle();
     expect(find.byType(ProviderDetailScreen), findsOneWidget);
+  });
+
+  testWidgets('available services scroll sideways with a mouse drag',
+      (tester) async {
+    await open(tester, _user(AppRole.homeowner));
+
+    final row = find.byKey(const Key('home_service_row'));
+    await tester.scrollUntilVisible(
+      row,
+      200,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final cards = find.byType(HomeServiceCard);
+    final before = tester.getTopLeft(cards.at(0)).dx;
+
+    await tester.drag(
+      row,
+      const Offset(-150, 0),
+      kind: PointerDeviceKind.mouse,
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.getTopLeft(cards.at(0)).dx, lessThan(before));
   });
 }
