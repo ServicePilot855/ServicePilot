@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import 'package:service_pilot/core/theme/app_theme.dart';
 import 'package:service_pilot/features/services/models/offering_model.dart';
 import 'package:service_pilot/features/services/providers/offering_provider.dart';
+import 'package:service_pilot/features/services/services/offering_service.dart';
+import 'package:service_pilot/features/services/widgets/offering_availability_dialog.dart';
 import 'package:service_pilot/l10n/l10n.dart';
 import 'package:service_pilot/shared/widgets/sp_button.dart';
 import 'package:service_pilot/shared/widgets/sp_layout.dart';
@@ -23,7 +25,8 @@ class ProviderOfferingList extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final offeringsAsync = ref.watch(offeringsByProviderProvider(providerId));
+    // The owner dashboard shows withdrawn listings too, so they can be restored.
+    final offeringsAsync = ref.watch(manageableOfferingsProvider(providerId));
     final canEdit = ref.watch(offeringEditorProviderId) == providerId;
 
     return Column(
@@ -87,6 +90,9 @@ class ProviderOfferingList extends ConsumerWidget {
                             '/offerings/${Uri.encodeComponent(offering.id)}/edit',
                           )
                       : null,
+                  onToggleAvailability: canEdit
+                      ? () => _toggleAvailability(context, ref, offering)
+                      : null,
                 );
               },
             );
@@ -111,11 +117,63 @@ class ProviderOfferingList extends ConsumerWidget {
   }
 }
 
+/// Withdraws a live listing or republishes a withdrawn one (OFFER-4 / SCRUM-79).
+Future<void> _toggleAvailability(
+  BuildContext context,
+  WidgetRef ref,
+  OfferingModel offering,
+) async {
+  final l10n = context.l10n;
+  final withdrawing = offering.isActive;
+  final confirmed = await OfferingAvailabilityDialog.show(
+    context,
+    withdrawing: withdrawing,
+  );
+  if (confirmed != true || !context.mounted) return;
+
+  final providerId = offering.providerId;
+  try {
+    final service = ref.read(offeringServiceProvider);
+    if (withdrawing) {
+      await service.withdrawOffering(
+        offeringId: offering.id,
+        providerId: providerId,
+      );
+    } else {
+      await service.restoreOffering(
+        offeringId: offering.id,
+        providerId: providerId,
+      );
+    }
+    ref.invalidate(manageableOfferingsProvider(providerId));
+    ref.invalidate(offeringsByProviderProvider(providerId));
+    ref.invalidate(offeringsByCategoryProvider(offering.categoryId));
+    ref.invalidate(offeringDetailProvider(offering.id));
+  } on UnauthorizedOfferingAvailabilityException {
+    if (context.mounted) {
+      showSpError(context, l10n.offeringAvailabilityNotAuthorized);
+    }
+  } on OfferingNotFoundException {
+    if (context.mounted) {
+      showSpError(context, l10n.offeringAvailabilityNotFound);
+    }
+  } catch (_) {
+    if (context.mounted) {
+      showSpError(context, l10n.offeringAvailabilityFailed);
+    }
+  }
+}
+
 class _OfferingCard extends StatelessWidget {
-  const _OfferingCard({required this.offering, this.onEdit});
+  const _OfferingCard({
+    required this.offering,
+    this.onEdit,
+    this.onToggleAvailability,
+  });
 
   final OfferingModel offering;
   final VoidCallback? onEdit;
+  final VoidCallback? onToggleAvailability;
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +214,37 @@ class _OfferingCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              if (isQuote)
+              if (!offering.isActive)
+                Container(
+                  key: Key('badge_withdrawn_${offering.id}'),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: AppTheme.surfaceElevated,
+                    borderRadius: BorderRadius.circular(12),
+                    border: Border.all(color: AppTheme.fieldBorder),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.visibility_off_rounded,
+                        size: 14,
+                        color: AppTheme.textSecondary,
+                      ),
+                      const SizedBox(width: 4),
+                      Text(
+                        l10n.offeringWithdrawnBadge,
+                        style: AppTheme.text(
+                          size: 12,
+                          weight: FontWeight.w700,
+                          color: AppTheme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                )
+              else if (isQuote)
                 Container(
                   key: Key('badge_quote_required_${offering.id}'),
                   padding:
@@ -218,11 +306,27 @@ class _OfferingCard extends StatelessWidget {
               height: 1.4,
             ),
           ),
-          if (onEdit != null)
-            SpTextButton(
-              key: ValueKey('edit_offering_${offering.id}'),
-              label: l10n.offeringEditTitle,
-              onPressed: onEdit,
+          if (onEdit != null || onToggleAvailability != null)
+            Wrap(
+              spacing: 4,
+              children: [
+                if (onEdit != null)
+                  SpTextButton(
+                    key: ValueKey('edit_offering_${offering.id}'),
+                    label: l10n.offeringEditTitle,
+                    onPressed: onEdit,
+                  ),
+                if (onToggleAvailability != null)
+                  SpTextButton(
+                    key: ValueKey(
+                      '${offering.isActive ? 'withdraw' : 'republish'}_offering_${offering.id}',
+                    ),
+                    label: offering.isActive
+                        ? l10n.offeringWithdrawAction
+                        : l10n.offeringRepublishAction,
+                    onPressed: onToggleAvailability,
+                  ),
+              ],
             ),
         ],
       ),

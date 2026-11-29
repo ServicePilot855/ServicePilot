@@ -1856,6 +1856,90 @@ abstract class AppLocalizations {
   /// **'This listing is unavailable for editing.'**
   String get offeringEditUnavailable;
 
+  /// No description provided for @offeringWithdrawnBadge.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdrawn'**
+  String get offeringWithdrawnBadge;
+
+  /// No description provided for @offeringWithdrawAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw listing'**
+  String get offeringWithdrawAction;
+
+  /// No description provided for @offeringRepublishAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Republish listing'**
+  String get offeringRepublishAction;
+
+  /// No description provided for @offeringWithdrawDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw this listing?'**
+  String get offeringWithdrawDialogTitle;
+
+  /// No description provided for @offeringWithdrawDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Homeowners will no longer see it, add it to a cart, or request a quote for it. Existing bookings and approved quotes stay in your records.'**
+  String get offeringWithdrawDialogBody;
+
+  /// No description provided for @offeringWithdrawConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Withdraw listing'**
+  String get offeringWithdrawConfirm;
+
+  /// No description provided for @offeringWithdrawKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it live'**
+  String get offeringWithdrawKeep;
+
+  /// No description provided for @offeringRepublishDialogTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Republish this listing?'**
+  String get offeringRepublishDialogTitle;
+
+  /// No description provided for @offeringRepublishDialogBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Homeowners will see it again and can book it or request a quote for it.'**
+  String get offeringRepublishDialogBody;
+
+  /// No description provided for @offeringRepublishConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Republish listing'**
+  String get offeringRepublishConfirm;
+
+  /// No description provided for @offeringRepublishKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep it withdrawn'**
+  String get offeringRepublishKeep;
+
+  /// No description provided for @offeringAvailabilityNotAuthorized.
+  ///
+  /// In en, this message translates to:
+  /// **'You can only change the availability of your own listings.'**
+  String get offeringAvailabilityNotAuthorized;
+
+  /// No description provided for @offeringAvailabilityNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This listing no longer exists.'**
+  String get offeringAvailabilityNotFound;
+
+  /// No description provided for @offeringAvailabilityFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update this listing. Please try again.'**
+  String get offeringAvailabilityFailed;
+
   /// No description provided for @offeringHeaderTitle.
   ///
   /// In en, this message translates to:

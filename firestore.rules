@@ -1115,6 +1115,17 @@ service cloud.firestore {
                          ? isValidFixedOffering(request.resource.data)
                          : hasValidListingDetails(request.resource.data));
 
+      // OFFER-4 (SCRUM-79): the owner may withdraw or republish a listing.
+      // This is the only update that may change isActive, and it may not change
+      // listing content at the same time.
+      allow update: if isAuthenticated() &&
+                       request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+                         'isActive', 'updatedAt'
+                       ]) &&
+                       request.resource.data.isActive != resource.data.isActive &&
+                       request.resource.data.providerId == resource.data.providerId &&
+                       isOfferingPublisher(resource.data.providerId);
+
       // Delete: Provider (owner) or platform admin
       allow delete: if (isOfferingOwner(resource.data.providerId) || isAdmin());
     }

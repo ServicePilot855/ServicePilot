@@ -32,6 +32,15 @@ final offeringsByProviderProvider =
   return service.getOfferings(providerId: providerId);
 });
 
+/// Fetches every offering the provider manages, including withdrawn ones, for
+/// the owner dashboard (OFFER-4 / SCRUM-79). Customer surfaces keep using
+/// [offeringsByProviderProvider], which only returns live listings.
+final manageableOfferingsProvider =
+    FutureProvider.family<List<OfferingModel>, String>((ref, providerId) async {
+  final service = ref.watch(offeringServiceProvider);
+  return service.getOfferings(providerId: providerId, activeOnly: false);
+});
+
 /// Fetches offerings under a specific service category.
 final offeringsByCategoryProvider =
     FutureProvider.family<List<OfferingModel>, String>((ref, categoryId) async {
