@@ -82,7 +82,8 @@ class SpWordmark extends StatelessWidget {
         const SizedBox(width: 10),
         Text(
           'ServicePilot',
-          style: AppTheme.display(size: markSize * 0.62, weight: FontWeight.w700),
+          style:
+              AppTheme.display(size: markSize * 0.62, weight: FontWeight.w700),
         ),
       ],
     );

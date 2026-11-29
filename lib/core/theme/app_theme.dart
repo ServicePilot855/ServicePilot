@@ -62,6 +62,31 @@ class AppTheme {
   static const Color browseBorder = Color(0xFFD9E2EE);
   static const Color browseControlBorder = Color(0xFF71839D);
 
+  /// Tints for the home category tiles, used in order so neighbours differ.
+  /// All sit in the cool blue family; none is Tape Yellow or a status colour.
+  static const List<CategoryTone> categoryTones = [
+    CategoryTone(
+      fill: Color(0xFFE6EEFB),
+      arc: Color(0xFFCBDCF8),
+      ink: Color(0xFF0B3A8A),
+    ),
+    CategoryTone(
+      fill: Color(0xFFDDF3F0),
+      arc: Color(0xFFBFE6E1),
+      ink: Color(0xFF0B5550),
+    ),
+    CategoryTone(
+      fill: Color(0xFFECE9FC),
+      arc: Color(0xFFD8D2F7),
+      ink: Color(0xFF3B2F8F),
+    ),
+    CategoryTone(
+      fill: Color(0xFFE0F1FA),
+      arc: Color(0xFFC2E2F4),
+      ink: Color(0xFF0A4C74),
+    ),
+  ];
+
   // ── Status ────────────────────────────────────────────────────────────────
   static const Color error = Color(0xFFC7352B);
   static const Color errorSoft = Color(0xFFFCEAE8);
@@ -195,7 +220,6 @@ class AppTheme {
       scaffoldBackgroundColor: surface,
       splashColor: primary.withValues(alpha: 0.08),
       highlightColor: primary.withValues(alpha: 0.04),
-
       textTheme: TextTheme(
         displayLarge: display(size: 32),
         displayMedium: display(size: 28),
@@ -212,7 +236,6 @@ class AppTheme {
         labelMedium:
             text(size: 13, weight: FontWeight.w600, color: textPrimary),
       ),
-
       appBarTheme: AppBarTheme(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
@@ -223,7 +246,6 @@ class AppTheme {
         iconTheme: const IconThemeData(color: textPrimary),
         titleTextStyle: display(size: 20),
       ),
-
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: inputFill,
@@ -245,7 +267,6 @@ class AppTheme {
         errorBorder: inputBorder(error),
         focusedErrorBorder: inputBorder(error, 2),
       ),
-
       checkboxTheme: CheckboxThemeData(
         fillColor: WidgetStateProperty.resolveWith((states) {
           return states.contains(WidgetState.selected)
@@ -256,22 +277,20 @@ class AppTheme {
         side: const BorderSide(color: fieldBorder, width: 1.5),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(5)),
       ),
-
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primary,
           textStyle: text(size: 15, weight: FontWeight.w600),
         ),
       ),
-
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: surface,
         surfaceTintColor: Colors.transparent,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(radiusSheet)),
+          borderRadius:
+              BorderRadius.vertical(top: Radius.circular(radiusSheet)),
         ),
       ),
-
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: textPrimary,
@@ -280,10 +299,32 @@ class AppTheme {
           borderRadius: BorderRadius.circular(radiusControl),
         ),
       ),
-
-      progressIndicatorTheme:
-          const ProgressIndicatorThemeData(color: primary),
-
+      navigationBarTheme: NavigationBarThemeData(
+        height: 68,
+        backgroundColor: surface,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        indicatorColor: primarySoft,
+        labelBehavior: NavigationDestinationLabelBehavior.alwaysShow,
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          return IconThemeData(
+            size: 24,
+            color: states.contains(WidgetState.selected)
+                ? onPrimarySoft
+                : textSecondary,
+          );
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return text(
+            size: 12.5,
+            weight: selected ? FontWeight.w700 : FontWeight.w600,
+            color: selected ? primary : textSecondary,
+            height: 1.3,
+          );
+        }),
+      ),
+      progressIndicatorTheme: const ProgressIndicatorThemeData(color: primary),
       dividerTheme: const DividerThemeData(
         color: border,
         thickness: 1,
@@ -291,4 +332,18 @@ class AppTheme {
       ),
     );
   }
+}
+
+/// One flat tint for a home category tile: the tile [fill], the darker
+/// corner [arc], and the [ink] of the icon that sits on the arc.
+class CategoryTone {
+  const CategoryTone({
+    required this.fill,
+    required this.arc,
+    required this.ink,
+  });
+
+  final Color fill;
+  final Color arc;
+  final Color ink;
 }

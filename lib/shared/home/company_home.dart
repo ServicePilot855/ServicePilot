@@ -3,18 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:service_pilot/core/auth/auth_provider.dart';
 import 'package:service_pilot/core/constants/app_roles.dart';
-import 'package:service_pilot/features/bookings/screens/incoming_booking_screen.dart';
-import 'package:service_pilot/features/bookings/screens/provider_service_history_screen.dart';
-import 'package:service_pilot/features/bookings/widgets/provider_booking_list.dart';
 import 'package:service_pilot/features/providers/providers/provider_provider.dart';
 import 'package:service_pilot/features/providers/services/company_profile_service.dart';
 import 'package:service_pilot/features/providers/widgets/invite_technician_dialog.dart';
-import 'package:service_pilot/features/quotes/widgets/provider_quote_list.dart';
-import 'package:service_pilot/features/services/widgets/provider_offering_list.dart';
 import 'package:service_pilot/l10n/l10n.dart';
-import 'package:service_pilot/shared/widgets/coming_soon_home.dart';
-import 'package:service_pilot/shared/widgets/sp_button.dart';
+import 'package:service_pilot/shared/home/provider_home_tabs.dart';
+import 'package:service_pilot/shared/home/home_widgets.dart';
 
+/// Service company home: Jobs, Quotes, Services and Account tabs.
 class CompanyHome extends ConsumerWidget {
   const CompanyHome({super.key});
 
@@ -36,64 +32,32 @@ class CompanyHome extends ConsumerWidget {
             ? user!.fullName
             : 'Phnom Penh Fix Co.');
 
-    return ComingSoonHome(
-      roleIcon: Icons.business_rounded,
-      greeting: context.l10n.homeCompanyGreeting,
+    return ProviderHomeTabs(
       role: AppRole.company,
+      providerId: providerId,
+      providerName: providerName,
       companyName: company?.displayName,
-      primaryAction: canEditProfile
-          ? SpPrimaryButton(
-              label: context.l10n.companyProfileEdit,
-              wrapLabel: true,
-              onPressed: () => context.push('/home/company/profile'),
-            )
-          : null,
-      secondaryAction: user?.canViewBookingInbox == true
-          ? SpSecondaryButton(
-              label: context.l10n.bookingInboxTitle,
-              icon: Icons.inbox_outlined,
-              wrapLabel: true,
-              onPressed: () => context.push(IncomingBookingScreen.path),
-            )
-          : null,
-      extraContent: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (user != null && user.canViewBookingInbox) ...[
-            ProviderBookingList(providerId: user.id),
-            const SizedBox(height: 12),
-            SpSecondaryButton(
-              key: const Key('provider_view_history_button'),
-              label: context.l10n.providerHistoryButton,
-              icon: Icons.history_rounded,
-              wrapLabel: true,
-              onPressed: () => context.push(ProviderServiceHistoryScreen.path),
+      accountActions: [
+        if (canEditProfile) ...[
+          AccountAction(
+            key: const Key('account_edit_profile_button'),
+            label: context.l10n.companyProfileEdit,
+            icon: Icons.edit_outlined,
+            onTap: () => context.push('/home/company/profile'),
+          ),
+          AccountAction(
+            key: const Key('company_invite_technician_button'),
+            label: context.l10n.companyInviteTechnicianButton,
+            icon: Icons.person_add_alt_1_outlined,
+            onTap: () => InviteTechnicianDialog.show(
+              context,
+              actor: user,
+              companyId: providerId,
+              companyName: providerName,
             ),
-            const SizedBox(height: 24),
-            const ProviderQuoteList(),
-            const SizedBox(height: 24),
-          ],
-          if (canEditProfile) ...[
-            SpSecondaryButton(
-              key: const Key('company_invite_technician_button'),
-              label: context.l10n.companyInviteTechnicianButton,
-              icon: Icons.person_add_alt_1_outlined,
-              wrapLabel: true,
-              onPressed: () => InviteTechnicianDialog.show(
-                context,
-                actor: user,
-                companyId: providerId,
-                companyName: providerName,
-              ),
-            ),
-            const SizedBox(height: 24),
-          ],
-          ProviderOfferingList(
-            providerId: providerId,
-            providerName: providerName,
           ),
         ],
-      ),
+      ],
     );
   }
 }

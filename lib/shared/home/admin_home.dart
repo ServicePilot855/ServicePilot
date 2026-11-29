@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:service_pilot/core/auth/auth_provider.dart';
 import 'package:service_pilot/core/theme/app_theme.dart';
 import 'package:service_pilot/features/admin/providers/admin_provider_approval_provider.dart';
 import 'package:service_pilot/features/admin/screens/admin_add_category_screen.dart';
@@ -10,9 +9,11 @@ import 'package:service_pilot/features/admin/screens/admin_support_lookup_screen
 import 'package:service_pilot/features/providers/models/provider_model.dart';
 import 'package:service_pilot/features/providers/widgets/provider_type_badge.dart';
 import 'package:service_pilot/l10n/l10n.dart';
+import 'package:service_pilot/shared/home/home_widgets.dart';
 import 'package:service_pilot/shared/widgets/sp_brand.dart';
 import 'package:service_pilot/shared/widgets/sp_button.dart';
 import 'package:service_pilot/shared/widgets/sp_layout.dart';
+import 'package:service_pilot/shared/widgets/sp_tabs.dart';
 
 /// Platform Admin Dashboard (`SCRUM-93` / `SCRUM-94` / `ADM-1` & `ADM-2`).
 ///
@@ -59,15 +60,16 @@ class AdminHome extends ConsumerWidget {
     final pendingCount = pendingAsync.valueOrNull?.length ?? 0;
     final approvedCount = approvedAsync.valueOrNull?.length ?? 0;
 
-    return Scaffold(
+    return SpTabScaffold(
       backgroundColor: AppTheme.browseBackground,
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          child: SpContentWidth(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
+      tabs: [
+        SpTab(
+          id: 'overview',
+          icon: Icons.dashboard_outlined,
+          selectedIcon: Icons.dashboard_rounded,
+          label: l10n.navOverview,
+          builder: (context) => SpTabPage(
+            children: [
                 // ── Top Navigation Bar ──────────────────────────────────────
                 Row(
                   children: [
@@ -95,28 +97,18 @@ class AdminHome extends ConsumerWidget {
                         ],
                       ),
                     ),
-                    IconButton(
-                      icon: const Icon(
-                        Icons.logout_rounded,
-                        color: AppTheme.browseSecondary,
-                        size: 20,
-                      ),
-                      tooltip: l10n.homeLogOut,
-                      onPressed: () async {
-                        await ref.read(authProvider.notifier).logout();
-                        if (context.mounted) {
-                          context.go('/login');
-                        }
-                      },
-                    ),
                   ],
                 ),
                 const SizedBox(height: 16),
 
                 // ── Welcome Greeting ────────────────────────────────────────
-                Text(
-                  l10n.homeGreeting(firstName),
-                  style: AppTheme.display(size: 26, color: AppTheme.browseInk),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.homeGreeting(firstName),
+                    style:
+                        AppTheme.display(size: 26, color: AppTheme.browseInk),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -128,42 +120,6 @@ class AdminHome extends ConsumerWidget {
                   ),
                 ),
                 const SizedBox(height: 20),
-
-                if (actor.isActive) ...[
-                  SpSecondaryButton(
-                    label: l10n.adminAccountLookupTitle,
-                    icon: Icons.manage_search_rounded,
-                    wrapLabel: true,
-                    onPressed: () =>
-                        context.push(AdminSupportLookupScreen.accountPath),
-                  ),
-                  const SizedBox(height: 12),
-                  SpSecondaryButton(
-                    label: l10n.adminBookingLookupTitle,
-                    icon: Icons.event_note_outlined,
-                    wrapLabel: true,
-                    onPressed: () =>
-                        context.push(AdminSupportLookupScreen.bookingPath),
-                  ),
-                  const SizedBox(height: 12),
-                  SpSecondaryButton(
-                    key: const Key('admin_home_add_category_button'),
-                    label: l10n.adminAddCategoryTitle,
-                    icon: Icons.category_outlined,
-                    wrapLabel: true,
-                    onPressed: () => context.push(AdminAddCategoryScreen.path),
-                  ),
-                  const SizedBox(height: 12),
-                  SpSecondaryButton(
-                    key: const Key('admin_home_edit_categories_button'),
-                    label: l10n.adminEditCategoriesTitle,
-                    icon: Icons.edit_note_rounded,
-                    wrapLabel: true,
-                    onPressed: () =>
-                        context.push(AdminCategoryListScreen.path),
-                  ),
-                  const SizedBox(height: 20),
-                ],
 
                 // ── Executive Metrics Row (Quick Overview) ──────────────────
                 Row(
@@ -196,46 +152,41 @@ class AdminHome extends ConsumerWidget {
                 const SizedBox(height: 28),
 
                 // ── Section 1: Pending Applications Preview ─────────────────
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 8,
                   children: [
-                    Expanded(
-                      child: Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              l10n.adminPendingProvidersSection,
-                              style: AppTheme.display(
-                                size: 18,
-                                color: AppTheme.browseInk,
-                              ),
-                            ),
-                          ),
-                          if (pendingCount > 0) ...[
-                            const SizedBox(width: 8),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 2,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppTheme.accentSoft,
-                                borderRadius:
-                                    BorderRadius.circular(AppTheme.radiusChip),
-                              ),
-                              child: Text(
-                                '$pendingCount pending',
-                                style: AppTheme.text(
-                                  size: 12,
-                                  weight: FontWeight.w700,
-                                  color: AppTheme.accentDeep,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        l10n.adminPendingProvidersSection,
+                        style: AppTheme.display(
+                          size: 18,
+                          color: AppTheme.browseInk,
+                        ),
                       ),
                     ),
+                    if (pendingCount > 0)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.accentSoft,
+                          borderRadius:
+                              BorderRadius.circular(AppTheme.radiusChip),
+                        ),
+                        child: Text(
+                          '$pendingCount pending',
+                          style: AppTheme.text(
+                            size: 12,
+                            weight: FontWeight.w700,
+                            color: AppTheme.accentDeep,
+                          ),
+                        ),
+                      ),
                     TextButton(
                       key: const Key('admin_home_view_all_pending_button'),
                       onPressed: () => context.push('/admin/providers/pending'),
@@ -376,12 +327,99 @@ class AdminHome extends ConsumerWidget {
                   loading: () => const SizedBox.shrink(),
                   error: (_, __) => const SizedBox.shrink(),
                 ),
-                const SizedBox(height: 16),
+            ],
+          ),
+        ),
+        if (actor.isActive)
+          SpTab(
+            id: 'tools',
+            icon: Icons.handyman_outlined,
+            selectedIcon: Icons.handyman_rounded,
+            label: l10n.navTools,
+            builder: (context) => SpTabPage(
+              children: [
+                SpTabHeading(l10n.navTools, color: AppTheme.browseInk),
+                const SizedBox(height: 20),
+                _ToolsSection(
+                  title: l10n.adminToolsSupportSection,
+                  children: [
+                    SpSecondaryButton(
+                      label: l10n.adminAccountLookupTitle,
+                      icon: Icons.manage_search_rounded,
+                      wrapLabel: true,
+                      onPressed: () =>
+                          context.push(AdminSupportLookupScreen.accountPath),
+                    ),
+                    SpSecondaryButton(
+                      label: l10n.adminBookingLookupTitle,
+                      icon: Icons.event_note_outlined,
+                      wrapLabel: true,
+                      onPressed: () =>
+                          context.push(AdminSupportLookupScreen.bookingPath),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 28),
+                _ToolsSection(
+                  title: l10n.adminToolsCatalogSection,
+                  children: [
+                    SpSecondaryButton(
+                      key: const Key('admin_home_add_category_button'),
+                      label: l10n.adminAddCategoryTitle,
+                      icon: Icons.category_outlined,
+                      wrapLabel: true,
+                      onPressed: () =>
+                          context.push(AdminAddCategoryScreen.path),
+                    ),
+                    SpSecondaryButton(
+                      key: const Key('admin_home_edit_categories_button'),
+                      label: l10n.adminEditCategoriesTitle,
+                      icon: Icons.edit_note_rounded,
+                      wrapLabel: true,
+                      onPressed: () =>
+                          context.push(AdminCategoryListScreen.path),
+                    ),
+                  ],
+                ),
               ],
             ),
           ),
+        SpTab(
+          id: 'account',
+          icon: Icons.person_outline_rounded,
+          selectedIcon: Icons.person_rounded,
+          label: l10n.navAccount,
+          builder: (_) => const AccountTab(),
         ),
-      ),
+      ],
+    );
+  }
+}
+
+/// A titled group of outlined actions on the Tools tab.
+class _ToolsSection extends StatelessWidget {
+  const _ToolsSection({required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            style: AppTheme.display(size: 18, color: AppTheme.browseInk),
+          ),
+        ),
+        for (final child in children) ...[
+          const SizedBox(height: 12),
+          child,
+        ],
+      ],
     );
   }
 }
@@ -435,11 +473,12 @@ class _MetricCard extends StatelessWidget {
                   const SizedBox(width: 4),
                   Flexible(
                     child: Container(
-                      padding:
-                          const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 7, vertical: 3),
                       decoration: BoxDecoration(
                         color: tone.background,
-                        borderRadius: BorderRadius.circular(AppTheme.radiusChip),
+                        borderRadius:
+                            BorderRadius.circular(AppTheme.radiusChip),
                       ),
                       child: Text(
                         badgeText,
@@ -539,13 +578,15 @@ class _AdminProviderCard extends StatelessWidget {
                                   color: statusTone.foreground,
                                 ),
                                 const SizedBox(width: 4),
-                                Text(
-                                  statusLabel,
-                                  style: AppTheme.text(
-                                    size: 12.5,
-                                    weight: FontWeight.w600,
-                                    color: statusTone.foreground,
-                                    height: 1.4,
+                                Flexible(
+                                  child: Text(
+                                    statusLabel,
+                                    style: AppTheme.text(
+                                      size: 12.5,
+                                      weight: FontWeight.w600,
+                                      color: statusTone.foreground,
+                                      height: 1.4,
+                                    ),
                                   ),
                                 ),
                               ],
@@ -586,23 +627,32 @@ class _AdminProviderCard extends StatelessWidget {
                 ),
               ],
               const SizedBox(height: 10),
-              Row(
+              Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                spacing: 12,
+                runSpacing: 4,
                 children: [
-                  const Icon(
-                    Icons.location_on_outlined,
-                    size: 15,
-                    color: AppTheme.browseSecondary,
-                  ),
-                  const SizedBox(width: 4),
-                  Expanded(
-                    child: Text(
-                      provider.formattedCoverageAreas,
-                      style: AppTheme.text(
-                        size: 13,
+                  Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.location_on_outlined,
+                        size: 15,
                         color: AppTheme.browseSecondary,
-                        height: 1.4,
                       ),
-                    ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          provider.formattedCoverageAreas,
+                          style: AppTheme.text(
+                            size: 13,
+                            color: AppTheme.browseSecondary,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                   Text(
                     isApproved ? 'View details →' : 'Review application →',

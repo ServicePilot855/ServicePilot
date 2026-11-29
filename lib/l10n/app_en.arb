@@ -893,5 +893,27 @@
   "adminEditCategoryNotFoundTitle": "Category not found",
   "adminEditCategoryNotFound": "This category is no longer in the catalog. Go back and choose another one.",
   "adminEditCategoryLoadError": "Could not load this category. Check your connection and try again.",
-  "adminEditCategoryError": "Could not save your changes. Check your connection and try again."
+  "adminEditCategoryError": "Could not save your changes. Check your connection and try again.",
+
+  "navHome": "Home",
+  "navBookings": "Bookings",
+  "navQuotes": "Quotes",
+  "navAccount": "Account",
+  "navJobs": "Jobs",
+  "navServices": "Services",
+  "navOverview": "Overview",
+  "navTools": "Tools",
+  "navBarLabel": "Main navigation",
+  "homeBookingHistory": "Booking history",
+  "accountEmailLabel": "Email",
+  "accountPhoneLabel": "Phone",
+  "accountCompanyLabel": "Company",
+  "adminToolsSupportSection": "Support",
+  "adminToolsCatalogSection": "Service catalog",
+  "homeServicesTitle": "Available services",
+  "homeServiceOpenSemantics": "{service} by {provider}",
+  "@homeServiceOpenSemantics": {
+    "description": "Screen reader name of a service card on the home tab.",
+    "placeholders": {"service": {"type": "String"}, "provider": {"type": "String"}}
+  }
 }

@@ -2284,4 +2284,57 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get adminEditCategoryError =>
       'មិនអាចរក្សាទុកការផ្លាស់ប្តូររបស់អ្នកបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។';
+
+  @override
+  String get navHome => 'ទំព័រដើម';
+
+  @override
+  String get navBookings => 'ការកក់';
+
+  @override
+  String get navQuotes => 'សម្រង់តម្លៃ';
+
+  @override
+  String get navAccount => 'គណនី';
+
+  @override
+  String get navJobs => 'ការងារ';
+
+  @override
+  String get navServices => 'សេវាកម្ម';
+
+  @override
+  String get navOverview => 'ទិដ្ឋភាពទូទៅ';
+
+  @override
+  String get navTools => 'ឧបករណ៍';
+
+  @override
+  String get navBarLabel => 'ម៉ឺនុយមេ';
+
+  @override
+  String get homeBookingHistory => 'ប្រវត្តិការកក់';
+
+  @override
+  String get accountEmailLabel => 'អ៊ីមែល';
+
+  @override
+  String get accountPhoneLabel => 'ទូរស័ព្ទ';
+
+  @override
+  String get accountCompanyLabel => 'ក្រុមហ៊ុន';
+
+  @override
+  String get adminToolsSupportSection => 'ជំនួយគាំទ្រ';
+
+  @override
+  String get adminToolsCatalogSection => 'បញ្ជីសេវាកម្ម';
+
+  @override
+  String get homeServicesTitle => 'សេវាកម្មដែលមាន';
+
+  @override
+  String homeServiceOpenSemantics(String service, String provider) {
+    return '$service ដោយ $provider';
+  }
 }

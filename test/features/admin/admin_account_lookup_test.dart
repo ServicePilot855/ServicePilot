@@ -102,6 +102,8 @@ void main() {
 
     await tester.pump(const Duration(milliseconds: 2500));
     await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nav_tools')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Find an account'));
     await tester.pumpAndSettle();
 
@@ -182,6 +184,8 @@ void main() {
       })),
     ));
     await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('nav_tools')));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Find a booking'));
     await tester.pumpAndSettle();

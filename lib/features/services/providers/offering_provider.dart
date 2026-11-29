@@ -54,3 +54,18 @@ final offeringDetailProvider =
   final service = ref.watch(offeringServiceProvider);
   return service.getOfferingById(offeringId);
 });
+
+/// Live offerings shown in the scrolling row on the homeowner Home tab,
+/// newest first and capped so the row stays short.
+final homeOfferingsProvider = FutureProvider<List<OfferingModel>>((ref) async {
+  final offerings = await ref.watch(offeringServiceProvider).getOfferings();
+  final sorted = [...offerings]..sort((a, b) {
+      final left = a.createdAt, right = b.createdAt;
+      if (left == null || right == null) return 0;
+      return right.compareTo(left);
+    });
+  return sorted.take(homeOfferingsLimit).toList();
+});
+
+/// Most service cards the Home tab shows.
+const int homeOfferingsLimit = 10;

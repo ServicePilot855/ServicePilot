@@ -131,6 +131,8 @@ void main() {
   }
 
   Future<void> openPlumbingEdit(WidgetTester tester) async {
+    await tester.tap(find.byKey(const Key('nav_tools')));
+    await tester.pumpAndSettle();
     await tapVisible(
       tester,
       find.byKey(const Key('admin_home_edit_categories_button')),
