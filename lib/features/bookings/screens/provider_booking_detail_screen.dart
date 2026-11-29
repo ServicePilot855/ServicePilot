@@ -14,6 +14,7 @@ import 'package:service_pilot/features/bookings/widgets/assign_technician_dialog
 import 'package:service_pilot/features/bookings/widgets/booking_status_stepper.dart';
 import 'package:service_pilot/features/bookings/widgets/decline_booking_dialog.dart';
 import 'package:service_pilot/features/bookings/widgets/start_job_dialog.dart';
+import 'package:service_pilot/features/providers/providers/provider_provider.dart';
 import 'package:service_pilot/l10n/l10n.dart';
 import 'package:service_pilot/shared/widgets/sp_button.dart';
 import 'package:service_pilot/shared/widgets/sp_layout.dart';
@@ -119,6 +120,7 @@ class _ProviderBookingDetailScreenState
         bookingId: widget.bookingId,
         providerId: providerId,
         confirmedAppointmentAt: preferredTime,
+        confirmedBy: ref.read(currentUserProvider)?.id,
       );
 
       if (!mounted) return;
@@ -170,8 +172,11 @@ class _ProviderBookingDetailScreenState
     );
     if (technicianId == null || !mounted) return;
     final user = ref.read(currentUserProvider);
-    if (user == null || user.id != companyId || !user.isCompany ||
-        !user.canViewBookingInbox) {
+    final resolvedProviderId = ref.read(currentProviderIdProvider);
+    if (user == null ||
+        !user.isCompany ||
+        !user.canViewBookingInbox ||
+        (user.id != companyId && resolvedProviderId != companyId)) {
       return;
     }
 
@@ -321,7 +326,7 @@ class _ProviderBookingDetailScreenState
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final user = ref.watch(currentUserProvider);
-    final providerId = user?.id ?? '';
+    final providerId = ref.watch(currentProviderIdProvider);
     final pendingProvider = incomingBookingRequestProvider(widget.bookingId);
     final declinedProvider = declinedBookingRequestProvider(widget.bookingId);
     final Widget body;

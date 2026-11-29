@@ -1,4 +1,4 @@
-﻿import assert from 'node:assert/strict';
+import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 
 const project = 'demo-servicepilot';
@@ -465,6 +465,264 @@ await request(`${documents}/${legacyDeclined}`, { token: independent.token, stat
     (await request(`${documents}/${startPath}`, { token: independent.token })).fields.status.stringValue,
     'in_progress',
   );
+}
+
+// SCRUM-200: Verified seeded providers (uid != providerId) can view and act on bookings
+// made from their quotes/offerings, while unauthorized/unverified actors remain denied.
+{
+  const authApi = `http://${auth}/identitytoolkit.googleapis.com/v1`;
+  async function seededUser(role, { status = 'active', companyId, emailVerified = true, email } = {}) {
+    const userEmail = email ?? `${crypto.randomUUID()}@example.test`;
+    const password = crypto.randomUUID();
+    if (emailVerified) {
+      await request(`${authApi}/projects/${project}/accounts`, {
+        method: 'POST', token: 'owner',
+        body: { email: userEmail, password, emailVerified: true },
+      });
+    }
+    const { localId: id, idToken: token } = await request(
+      `${authApi}/accounts:${emailVerified ? 'signInWithPassword' : 'signUp'}?key=fake-key`,
+      {
+        method: 'POST',
+        body: { email: userEmail, password, returnSecureToken: true },
+      },
+    );
+    await request(`${documents}/users/${id}`, {
+      method: 'PATCH', token: 'owner',
+      body: {
+        fields: fields({
+          id, role, status, email: userEmail,
+          ...(role === 'company' && { companyId: companyId ?? id }),
+          ...(role === 'company_technician' && { companyId }),
+        }),
+      },
+    });
+    return { id, token, email: userEmail };
+  }
+
+  const seededIndep = await seededUser('independent_provider');
+  const seededIndepId = `seed-indep-${seededIndep.id}`;
+  const seededComp = await seededUser('company');
+  const seededCompId = `seed-comp-${seededComp.id}`;
+  const seededCompTech = await seededUser('company_technician', { companyId: seededCompId });
+  const verifiedOutsider = await seededUser('independent_provider');
+
+  // Seed provider documents using legacy `type` (uid != providerId, no /users/{providerId}).
+  await commit('owner', [
+    update(`providers/${seededIndepId}`, fields({
+      id: seededIndepId, type: 'independent', status: 'active', email: seededIndep.email,
+    })),
+    update(`providers/${seededCompId}`, fields({
+      id: seededCompId, type: 'company', status: 'active', email: seededComp.email,
+    })),
+    update(`providers/${seededCompId}/technicians/${seededCompTech.id}`, fields({
+      id: seededCompTech.id, fullName: 'Seeded Tech',
+    })),
+  ]);
+
+  // 1. Seeded independent provider: quote booking -> inbox read -> confirm (confirmedBy == uid) -> start -> complete.
+  const indepQuoteId = crypto.randomUUID();
+  const indepBookingId = crypto.randomUUID();
+  const indepBookingPath = `bookings/${indepBookingId}`;
+  const indepPreviewPath = `${collection(seededIndepId)}/${indepBookingId}`;
+  await commit('owner', [
+    update(`quoteRequests/${indepQuoteId}`, {
+      ...fields({
+        id: indepQuoteId, customerId: customer.id, providerId: seededIndepId,
+        offeringId: 'seed-quote-off', offeringTitle: 'AC Overhaul',
+        description: 'Quote request for seeded independent provider.', status: 'approved',
+      }),
+      quotedPrice: { doubleValue: 90 },
+      approvedPrice: { doubleValue: 90 },
+      approvedAt: { timestampValue: '2026-11-28T03:00:00Z' },
+      createdAt: { timestampValue: '2026-11-28T02:00:00Z' },
+    }),
+  ]);
+  await commit(customer.token, [
+    update(indepBookingPath, {
+      ...bookingFor(seededIndepId, indepBookingId),
+      quoteId: { stringValue: indepQuoteId },
+      totalPrice: { doubleValue: 90 },
+    }),
+    update(indepPreviewPath, job),
+    {
+      ...update(`quoteRequests/${indepQuoteId}`, {
+        ...fields({ bookingId: indepBookingId }),
+      }),
+      updateMask: { fieldPaths: ['bookingId'] },
+      updateTransforms: [{ fieldPath: 'updatedAt', setToServerValue: 'REQUEST_TIME' }],
+      currentDocument: { exists: true },
+    },
+  ]);
+
+  // Seeded provider can read inbox preview, cannot read pending private booking.
+  assert.deepEqual((await request(`${documents}/${indepPreviewPath}`, { token: seededIndep.token })).fields, job);
+  const indepInboxList = await request(`${documents}/${collection(seededIndepId)}`, { token: seededIndep.token });
+  assert.equal(indepInboxList.documents.length, 1);
+  await request(`${documents}/${indepBookingPath}`, { token: seededIndep.token, status: 403 });
+
+  // Negative actors cannot read seeded inbox or confirm.
+  const unverifiedMatch = await seededUser('independent_provider', {
+    emailVerified: false, email: `unverified-${crypto.randomUUID()}@example.test`,
+  });
+  const unverifiedSeedId = `seed-unverified-${unverifiedMatch.id}`;
+  const suspendedMatch = await seededUser('independent_provider', { status: 'suspended' });
+  const suspendedSeedId = `seed-suspended-${suspendedMatch.id}`;
+  const homeownerMatch = await seededUser('homeowner');
+  const homeownerSeedId = `seed-homeowner-${homeownerMatch.id}`;
+  const wrongCompany = await seededUser('company', { companyId: 'wrong-company-id' });
+  const wrongCompanySeedId = `seed-wrongcomp-${wrongCompany.id}`;
+  const inactiveUnverifiedId = `seed-inactive-${crypto.randomUUID()}`;
+  await commit('owner', [
+    update(`providers/${unverifiedSeedId}`, fields({
+      id: unverifiedSeedId, type: 'independent', status: 'active', email: unverifiedMatch.email,
+    })),
+    update(`providers/${suspendedSeedId}`, fields({
+      id: suspendedSeedId, type: 'independent', status: 'active', email: suspendedMatch.email,
+    })),
+    update(`providers/${homeownerSeedId}`, fields({
+      id: homeownerSeedId, type: 'independent', status: 'active', email: homeownerMatch.email,
+    })),
+    update(`providers/${wrongCompanySeedId}`, fields({
+      id: wrongCompanySeedId, type: 'company', status: 'active', email: wrongCompany.email,
+    })),
+    update(`providers/${inactiveUnverifiedId}`, fields({
+      id: inactiveUnverifiedId, type: 'independent', status: 'inactive', email: verifiedOutsider.email,
+    })),
+  ]);
+
+  for (const [actor, targetProviderId] of [
+    [verifiedOutsider, seededIndepId],
+    [customer, seededIndepId],
+    [seededCompTech, seededCompId],
+    [unverifiedMatch, unverifiedSeedId],
+    [suspendedMatch, suspendedSeedId],
+    [homeownerMatch, homeownerSeedId],
+    [wrongCompany, wrongCompanySeedId],
+    [verifiedOutsider, inactiveUnverifiedId],
+  ]) {
+    await request(`${documents}/${collection(targetProviderId)}`, { token: actor.token, status: 403 });
+  }
+
+  const confirmSeeded = (path, previewPath, confirmedBy) => [
+    {
+      ...update(path, { ...fields({ status: 'confirmed', confirmedBy }), confirmedAppointmentAt: job.appointmentDate }),
+      updateMask: { fieldPaths: ['status', 'confirmedBy', 'confirmedAppointmentAt', 'technicianId', 'technicianName'] },
+      updateTransforms: [{ fieldPath: 'confirmedAt', setToServerValue: 'REQUEST_TIME' }],
+    },
+    { delete: `${prefix}/${previewPath}` },
+  ];
+
+  // Confirming with confirmedBy == seededIndepId (instead of auth.uid) or by outsider/unverified fails.
+  await commit(seededIndep.token, confirmSeeded(indepBookingPath, indepPreviewPath, seededIndepId), 403);
+  await commit(verifiedOutsider.token, confirmSeeded(indepBookingPath, indepPreviewPath, verifiedOutsider.id), 403);
+  await commit(customer.token, confirmSeeded(indepBookingPath, indepPreviewPath, customer.id), 403);
+
+  // Multi-doc transaction confirmation succeeds with confirmedBy == request.auth.uid.
+  await commit(seededIndep.token, confirmSeeded(indepBookingPath, indepPreviewPath, seededIndep.id));
+  const confirmedSeededIndep = (await request(`${documents}/${indepBookingPath}`, { token: seededIndep.token })).fields;
+  assert.equal(confirmedSeededIndep.status.stringValue, 'confirmed');
+  assert.equal(confirmedSeededIndep.confirmedBy.stringValue, seededIndep.id);
+
+  // Querying accepted bookings for seededIndepId succeeds for seededIndep and fails for outsider.
+  const seededAcceptedQuery = (providerId) => ({
+    structuredQuery: {
+      from: [{ collectionId: 'bookings' }],
+      where: { compositeFilter: { op: 'AND', filters: [
+        { fieldFilter: { field: { fieldPath: 'providerId' }, op: 'EQUAL', value: { stringValue: providerId } } },
+        { fieldFilter: { field: { fieldPath: 'status' }, op: 'IN', value: {
+          arrayValue: { values: ['confirmed', 'assigned', 'in_progress', 'completed'].map(stringValue => ({ stringValue })) },
+        } } },
+      ] } },
+    },
+  });
+  const seededIndepRows = await request(`${documents}:runQuery`, {
+    method: 'POST', token: seededIndep.token, body: seededAcceptedQuery(seededIndepId),
+  });
+  assert.equal(seededIndepRows.filter(r => r.document).length, 1);
+  await request(`${documents}:runQuery`, {
+    method: 'POST', token: verifiedOutsider.token, body: seededAcceptedQuery(seededIndepId), status: 403,
+  });
+
+  // Independent seeded provider cannot assign a technician, but can start and complete.
+  await commit(seededIndep.token, [{
+    ...update(indepBookingPath, fields({ status: 'assigned', technicianId: seededCompTech.id, technicianName: 'Seeded Tech' })),
+    updateMask: { fieldPaths: ['status', 'technicianId', 'technicianName'] },
+  }], 403);
+  await commit(verifiedOutsider.token, [{
+    ...update(indepBookingPath, fields({ status: 'in_progress' })),
+    updateMask: { fieldPaths: ['status'] },
+  }], 403);
+  await commit(seededIndep.token, [{
+    ...update(indepBookingPath, fields({ status: 'in_progress' })),
+    updateMask: { fieldPaths: ['status'] },
+  }]);
+  await commit(seededIndep.token, [{
+    ...update(indepBookingPath, fields({ status: 'completed' })),
+    updateMask: { fieldPaths: ['status'] },
+  }]);
+
+  // Seeded independent provider can decline a pending booking (3-doc commit stays under budget).
+  const seededDeclineId = crypto.randomUUID();
+  const seededDeclineBooking = `bookings/${seededDeclineId}`;
+  const seededDeclinePreview = `${collection(seededIndepId)}/${seededDeclineId}`;
+  const seededDeclineArchive = `providers/${seededIndepId}/declinedBookingRequests/${seededDeclineId}`;
+  await commit(customer.token, [
+    update(seededDeclineBooking, bookingFor(seededIndepId, seededDeclineId)),
+    update(seededDeclinePreview, job),
+  ]);
+  await commit(seededIndep.token, [
+    {
+      ...update(seededDeclineBooking, fields({ status: 'declined', declinedReason: 'Fully booked' })),
+      updateMask: { fieldPaths: ['status', 'declinedReason'] },
+    },
+    update(seededDeclineArchive, job),
+    { delete: `${prefix}/${seededDeclinePreview}` },
+  ]);
+  assert.deepEqual((await request(`${documents}/${seededDeclineArchive}`, { token: seededIndep.token })).fields, job);
+
+  // 2. Seeded company provider: confirm -> assign technician (without /users/{seededCompId}) -> technician starts/completes.
+  const compBookingId = crypto.randomUUID();
+  const compBookingPath = `bookings/${compBookingId}`;
+  const compPreviewPath = `${collection(seededCompId)}/${compBookingId}`;
+  await commit(customer.token, [
+    update(compBookingPath, bookingFor(seededCompId, compBookingId)),
+    update(compPreviewPath, job),
+  ]);
+  await commit(seededComp.token, confirmSeeded(compBookingPath, compPreviewPath, seededComp.id));
+  await request(`${documents}/${compBookingPath}`, { token: seededCompTech.token, status: 403 });
+  await commit(seededComp.token, [{
+    ...update(compBookingPath, fields({ status: 'assigned', technicianId: seededCompTech.id, technicianName: 'Seeded Tech' })),
+    updateMask: { fieldPaths: ['status', 'technicianId', 'technicianName'] },
+  }]);
+  assert.equal(
+    (await request(`${documents}/${compBookingPath}`, { token: seededCompTech.token })).fields.status.stringValue,
+    'assigned',
+  );
+  await commit(seededCompTech.token, [{
+    ...update(compBookingPath, fields({ status: 'in_progress' })),
+    updateMask: { fieldPaths: ['status'] },
+  }]);
+  await commit(seededCompTech.token, [{
+    ...update(compBookingPath, fields({ status: 'completed' })),
+    updateMask: { fieldPaths: ['status'] },
+  }]);
+
+  // Seeded company can also read cancelledBookingRequests.
+  const seededCancelId = crypto.randomUUID();
+  const seededCancelBooking = `bookings/${seededCancelId}`;
+  const seededCancelPreview = `${collection(seededCompId)}/${seededCancelId}`;
+  const seededCancelArchive = `providers/${seededCompId}/cancelledBookingRequests/${seededCancelId}`;
+  await commit(customer.token, [
+    update(seededCancelBooking, bookingFor(seededCompId, seededCancelId)),
+    update(seededCancelPreview, job),
+  ]);
+  await commit(customer.token, [
+    { ...update(seededCancelBooking, fields({ status: 'cancelled' })), updateMask: { fieldPaths: ['status'] } },
+    { delete: `${prefix}/${seededCancelPreview}` },
+    update(seededCancelArchive, job),
+  ]);
+  assert.deepEqual((await request(`${documents}/${seededCancelArchive}`, { token: seededComp.token })).fields, job);
 }
 
 console.log('Technician enrollment, company roster isolation, and incoming booking rules passed.');

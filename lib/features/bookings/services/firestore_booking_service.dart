@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
 import 'package:service_pilot/core/constants/booking_status.dart';
 import 'package:service_pilot/features/bookings/models/booking_model.dart';
@@ -458,9 +460,16 @@ class FirestoreBookingService implements IBookingService {
     required String bookingId,
     required String providerId,
     DateTime? confirmedAppointmentAt,
+    String? confirmedBy,
   }) {
     final ref = _bookings.doc(bookingId);
     final previewRef = _inbox(providerId).doc(bookingId);
+    final actorUid = (confirmedBy != null && confirmedBy.isNotEmpty)
+        ? confirmedBy
+        : (Firebase.apps.isNotEmpty
+                ? FirebaseAuth.instance.currentUser?.uid
+                : null) ??
+            providerId;
     return _guard(() async {
       await _firestore.runTransaction((transaction) async {
         final preview = (await transaction.get(previewRef)).data();
@@ -494,7 +503,7 @@ class FirestoreBookingService implements IBookingService {
         transaction.update(ref, {
           'status': BookingStatus.confirmed.value,
           'updatedAt': FieldValue.serverTimestamp(),
-          ..._confirmationFields(appointment!, providerId),
+          ..._confirmationFields(appointment!, actorUid),
         });
         if (preview != null) transaction.delete(previewRef);
       });
@@ -502,11 +511,11 @@ class FirestoreBookingService implements IBookingService {
   }
 
   Map<String, Object?> _confirmationFields(
-          Object appointment, String providerId) =>
+          Object appointment, String confirmedById) =>
       {
         'confirmedAppointmentAt': appointment,
         'confirmedAt': FieldValue.serverTimestamp(),
-        'confirmedBy': providerId,
+        'confirmedBy': confirmedById,
         'technicianId': FieldValue.delete(),
         'technicianName': FieldValue.delete(),
       };

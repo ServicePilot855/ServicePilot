@@ -776,12 +776,49 @@ service cloud.firestore {
     // Collection 4: /bookings/{bookingId}
     // ===============================================================
 
-    function ownsBookingInbox(providerId) {
+    function ownsDirectBookingInbox(providerId) {
       let account = get(/databases/$(database)/documents/users/$(providerId)).data;
-      return isOwner(providerId) && account != null &&
+      return exists(/databases/$(database)/documents/users/$(providerId)) &&
+        account != null &&
         account.get('status', '') != 'suspended' &&
         (account.role == 'independent_provider' ||
           (account.role == 'company' && account.get('companyId', providerId) == providerId));
+    }
+
+    function matchesSeededBookingAccount(providerId, tokenEmail) {
+      let uid = request.auth.uid;
+      let account = get(/databases/$(database)/documents/users/$(uid)).data;
+      let profile = get(/databases/$(database)/documents/providers/$(providerId)).data;
+      return exists(/databases/$(database)/documents/users/$(uid)) &&
+        exists(/databases/$(database)/documents/providers/$(providerId)) &&
+        account != null &&
+        account.get('status', '') != 'suspended' &&
+        profile != null &&
+        'type' in profile &&
+        profile.status in ['active', 'inactive'] &&
+        profile.get('isVerified', profile.status == 'active') == true &&
+        profile.get('email', '') == tokenEmail &&
+        (
+          (profile.type in ['independent', 'independent_provider'] &&
+            account.role in ['independent_provider', 'independentProvider']) ||
+          (profile.type == 'company' &&
+            account.role == 'company' &&
+            account.get('companyId', uid) in [uid, providerId])
+        );
+    }
+
+    function ownsSeededBookingInbox(providerId) {
+      let tokenEmail = request.auth.token.get('email', '');
+      return request.auth.token.get('email_verified', false) == true &&
+        tokenEmail != '' &&
+        matchesSeededBookingAccount(providerId, tokenEmail);
+    }
+
+    function ownsBookingInbox(providerId) {
+      return isAuthenticated() &&
+        (request.auth.uid == providerId
+          ? ownsDirectBookingInbox(providerId)
+          : ownsSeededBookingInbox(providerId));
     }
 
     function isCompanyBookingTechnician(technicianId, providerId) {
@@ -844,13 +881,11 @@ service cloud.firestore {
     function quoteApprovedForStart(bookingId, booking) {
       let quoteId = booking.get('quoteId', null);
       let quotePath = /databases/$(database)/documents/quoteRequests/$(quoteId);
+      let quote = get(quotePath).data;
       return quoteId == null ||
         (exists(quotePath) &&
-          get(quotePath).data.status == 'approved' &&
-          (
-            get(quotePath).data.get('bookingId', null) == null ||
-            get(quotePath).data.bookingId == bookingId
-          ));
+          quote.status == 'approved' &&
+          (quote.get('bookingId', null) == null || quote.bookingId == bookingId));
     }
 
     function noProviderPreviews(providerId, bookingId) {
@@ -944,31 +979,46 @@ service cloud.firestore {
           after.get('confirmedBy', '') == request.auth.uid;
       }
 
-      function canDecideRequest(before, after, changed) {
-        return before.status == 'pending' && ownsBookingInbox(before.providerId) &&
-          ((after.status == 'confirmed' && validConfirmation(before, after, changed)) ||
-           (after.status == 'declined' && changed.hasOnly(['status', 'updatedAt', 'declinedReason'])));
+      function isVerifiedSeededBookingCompany(providerId) {
+        let account = get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+        let profile = get(/databases/$(database)/documents/providers/$(providerId)).data;
+        return account.role == 'company' &&
+          account.status in ['active', 'pending_verification'] &&
+          profile.type == 'company';
       }
 
       function canAssignTechnician(before, after, changed) {
-        let provider = get(/databases/$(database)/documents/users/$(before.providerId)).data;
-        return before.status == 'confirmed' && after.status == 'assigned' &&
-          ownsBookingInbox(before.providerId) && provider.role == 'company' &&
-          isVerifiedCompany(before.providerId) &&
+        return (isOwner(before.providerId)
+            ? isVerifiedCompany(before.providerId)
+            : isVerifiedSeededBookingCompany(before.providerId)) &&
           changed.hasOnly(['status', 'updatedAt', 'technicianId', 'technicianName']) &&
           after.keys().hasAll(['technicianId', 'technicianName']) &&
           isCompanyBookingTechnician(after.technicianId, before.providerId) &&
           after.technicianName == get(technicianRosterPath(before.providerId, after.technicianId)).data.fullName;
       }
 
-      function canProgressAcceptedBooking(before, after, changed) {
-        return (before.status == 'assigned' && after.status == 'confirmed' &&
-                ownsBookingInbox(before.providerId) && validConfirmation(before, after, changed)) ||
-           (changed.hasOnly(['status', 'updatedAt']) &&
-            (ownsBookingInbox(before.providerId) || isAssignedBookingTechnician(before)) &&
-             ((before.status in ['confirmed', 'assigned'] && after.status == 'in_progress' &&
-                 quoteApprovedForStart(bookingId, before)) ||
-               (before.status == 'in_progress' && after.status == 'completed')));
+      function canProviderUpdateBooking(before, after, changed) {
+        return ownsBookingInbox(before.providerId) && (
+          (before.status == 'pending' &&
+            ((after.status == 'confirmed' && validConfirmation(before, after, changed)) ||
+             (after.status == 'declined' && changed.hasOnly(['status', 'updatedAt', 'declinedReason'])))) ||
+          (before.status == 'confirmed' && after.status == 'assigned' &&
+            canAssignTechnician(before, after, changed)) ||
+          (before.status == 'assigned' && after.status == 'confirmed' &&
+            validConfirmation(before, after, changed)) ||
+          (changed.hasOnly(['status', 'updatedAt']) &&
+            ((before.status in ['confirmed', 'assigned'] && after.status == 'in_progress' &&
+                quoteApprovedForStart(bookingId, before)) ||
+              (before.status == 'in_progress' && after.status == 'completed')))
+        );
+      }
+
+      function canTechnicianProgressBooking(before, after, changed) {
+        return changed.hasOnly(['status', 'updatedAt']) &&
+          isAssignedBookingTechnician(before) &&
+          ((before.status in ['confirmed', 'assigned'] && after.status == 'in_progress' &&
+              quoteApprovedForStart(bookingId, before)) ||
+            (before.status == 'in_progress' && after.status == 'completed'));
       }
 
       function canCustomerUpdateBooking(before, after, changed) {
@@ -983,9 +1033,8 @@ service cloud.firestore {
       function canUpdateBooking(before, after) {
         let changed = after.diff(before).affectedKeys();
         return canCustomerUpdateBooking(before, after, changed) ||
-          canDecideRequest(before, after, changed) ||
-          canAssignTechnician(before, after, changed) ||
-          canProgressAcceptedBooking(before, after, changed);
+          canProviderUpdateBooking(before, after, changed) ||
+          canTechnicianProgressBooking(before, after, changed);
       }
 
       // Providers and technicians can read private details after acceptance.
@@ -1026,12 +1075,12 @@ service cloud.firestore {
                        (request.resource.data.providerId == resource.data.providerId ||
                          noProviderPreviews(resource.data.providerId, bookingId)) &&
                        (
-                         isAdmin() ||
                          (areImmutableFieldsUnchanged(['customerId', 'providerId', 'createdAt', 'quoteId']) &&
                            // The approved quote amount stays fixed on a quote booking.
                            (!('quoteId' in resource.data) ||
                              areImmutableFieldsUnchanged(['totalPrice', 'price'])) &&
-                           canUpdateBooking(resource.data, request.resource.data))
+                           canUpdateBooking(resource.data, request.resource.data)) ||
+                         isAdmin()
                        );
 
       // Delete: Platform admin only

@@ -68,7 +68,7 @@ class ProviderHomeTabs extends ConsumerWidget {
                   onPressed: () => context.push(IncomingBookingScreen.path),
                 ),
                 const SizedBox(height: 24),
-                ProviderBookingList(providerId: user.id),
+                ProviderBookingList(providerId: providerId),
                 const SizedBox(height: 12),
                 SpSecondaryButton(
                   key: const Key('provider_view_history_button'),
