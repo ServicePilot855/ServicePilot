@@ -3817,6 +3817,114 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save the category. Check your connection and try again.'**
   String get adminAddCategoryError;
+
+  /// No description provided for @adminEditCategoriesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit service categories'**
+  String get adminEditCategoriesTitle;
+
+  /// No description provided for @adminEditCategoriesSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a category to correct the name or description homeowners see.'**
+  String get adminEditCategoriesSubtitle;
+
+  /// No description provided for @adminEditCategoriesLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Loading categories'**
+  String get adminEditCategoriesLoading;
+
+  /// No description provided for @adminEditCategoriesEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'There are no active categories to edit yet.'**
+  String get adminEditCategoriesEmpty;
+
+  /// No description provided for @adminEditCategoriesLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the categories. Check your connection and try again.'**
+  String get adminEditCategoriesLoadError;
+
+  /// No description provided for @adminEditCategoryAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit {name}'**
+  String adminEditCategoryAction(String name);
+
+  /// No description provided for @adminEditCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit category'**
+  String get adminEditCategoryTitle;
+
+  /// No description provided for @adminEditCategorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Correct the name or description homeowners see when they browse services.'**
+  String get adminEditCategorySubtitle;
+
+  /// No description provided for @adminEditCategoryKeepsLinks.
+  ///
+  /// In en, this message translates to:
+  /// **'Saving keeps this category\'s ID, so its providers and services stay linked to it.'**
+  String get adminEditCategoryKeepsLinks;
+
+  /// No description provided for @adminEditCategorySubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save changes'**
+  String get adminEditCategorySubmit;
+
+  /// No description provided for @adminEditCategorySuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category updated'**
+  String get adminEditCategorySuccessTitle;
+
+  /// No description provided for @adminEditCategorySuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Homeowners now see {name} with the updated details.'**
+  String adminEditCategorySuccessMessage(String name);
+
+  /// No description provided for @adminEditCategoryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to categories'**
+  String get adminEditCategoryDone;
+
+  /// No description provided for @adminEditCategoryDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Only active Platform Admins can edit service categories.'**
+  String get adminEditCategoryDenied;
+
+  /// No description provided for @adminEditCategoryNotFoundTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category not found'**
+  String get adminEditCategoryNotFoundTitle;
+
+  /// No description provided for @adminEditCategoryNotFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This category is no longer in the catalog. Go back and choose another one.'**
+  String get adminEditCategoryNotFound;
+
+  /// No description provided for @adminEditCategoryLoadError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load this category. Check your connection and try again.'**
+  String get adminEditCategoryLoadError;
+
+  /// No description provided for @adminEditCategoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your changes. Check your connection and try again.'**
+  String get adminEditCategoryError;
 }
 
 class _AppLocalizationsDelegate

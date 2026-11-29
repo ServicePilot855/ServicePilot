@@ -2171,4 +2171,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminAddCategoryError =>
       'Could not save the category. Check your connection and try again.';
+
+  @override
+  String get adminEditCategoriesTitle => 'Edit service categories';
+
+  @override
+  String get adminEditCategoriesSubtitle =>
+      'Choose a category to correct the name or description homeowners see.';
+
+  @override
+  String get adminEditCategoriesLoading => 'Loading categories';
+
+  @override
+  String get adminEditCategoriesEmpty =>
+      'There are no active categories to edit yet.';
+
+  @override
+  String get adminEditCategoriesLoadError =>
+      'Could not load the categories. Check your connection and try again.';
+
+  @override
+  String adminEditCategoryAction(String name) {
+    return 'Edit $name';
+  }
+
+  @override
+  String get adminEditCategoryTitle => 'Edit category';
+
+  @override
+  String get adminEditCategorySubtitle =>
+      'Correct the name or description homeowners see when they browse services.';
+
+  @override
+  String get adminEditCategoryKeepsLinks =>
+      'Saving keeps this category\'s ID, so its providers and services stay linked to it.';
+
+  @override
+  String get adminEditCategorySubmit => 'Save changes';
+
+  @override
+  String get adminEditCategorySuccessTitle => 'Category updated';
+
+  @override
+  String adminEditCategorySuccessMessage(String name) {
+    return 'Homeowners now see $name with the updated details.';
+  }
+
+  @override
+  String get adminEditCategoryDone => 'Back to categories';
+
+  @override
+  String get adminEditCategoryDenied =>
+      'Only active Platform Admins can edit service categories.';
+
+  @override
+  String get adminEditCategoryNotFoundTitle => 'Category not found';
+
+  @override
+  String get adminEditCategoryNotFound =>
+      'This category is no longer in the catalog. Go back and choose another one.';
+
+  @override
+  String get adminEditCategoryLoadError =>
+      'Could not load this category. Check your connection and try again.';
+
+  @override
+  String get adminEditCategoryError =>
+      'Could not save your changes. Check your connection and try again.';
 }

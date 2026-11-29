@@ -843,5 +843,33 @@
   "adminAddCategoryDone": "Back to admin dashboard",
   "adminAddCategoryDuplicate": "A category with that name already exists.",
   "adminAddCategoryDenied": "Only active Platform Admins can add service categories.",
-  "adminAddCategoryError": "Could not save the category. Check your connection and try again."
+  "adminAddCategoryError": "Could not save the category. Check your connection and try again.",
+  "adminEditCategoriesTitle": "Edit service categories",
+  "adminEditCategoriesSubtitle": "Choose a category to correct the name or description homeowners see.",
+  "adminEditCategoriesLoading": "Loading categories",
+  "adminEditCategoriesEmpty": "There are no active categories to edit yet.",
+  "adminEditCategoriesLoadError": "Could not load the categories. Check your connection and try again.",
+  "adminEditCategoryAction": "Edit {name}",
+  "@adminEditCategoryAction": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminEditCategoryTitle": "Edit category",
+  "adminEditCategorySubtitle": "Correct the name or description homeowners see when they browse services.",
+  "adminEditCategoryKeepsLinks": "Saving keeps this category's ID, so its providers and services stay linked to it.",
+  "adminEditCategorySubmit": "Save changes",
+  "adminEditCategorySuccessTitle": "Category updated",
+  "adminEditCategorySuccessMessage": "Homeowners now see {name} with the updated details.",
+  "@adminEditCategorySuccessMessage": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminEditCategoryDone": "Back to categories",
+  "adminEditCategoryDenied": "Only active Platform Admins can edit service categories.",
+  "adminEditCategoryNotFoundTitle": "Category not found",
+  "adminEditCategoryNotFound": "This category is no longer in the catalog. Go back and choose another one.",
+  "adminEditCategoryLoadError": "Could not load this category. Check your connection and try again.",
+  "adminEditCategoryError": "Could not save your changes. Check your connection and try again."
 }

@@ -40,7 +40,18 @@ class DuplicateCategoryException implements Exception {
   String toString() => 'DuplicateCategoryException($categoryName)';
 }
 
-/// Shared validation and ID generation rules for service categories (`ADM-4`).
+/// Thrown when the category being edited no longer exists in the catalog.
+class CategoryNotFoundException implements Exception {
+  final String categoryId;
+
+  const CategoryNotFoundException(this.categoryId);
+
+  @override
+  String toString() => 'CategoryNotFoundException($categoryId)';
+}
+
+/// Shared validation and ID generation rules for service categories
+/// (`ADM-4` create, `ADM-5` edit).
 ///
 /// Mirrors `/categories/{categoryId}` constraints in `firestore.rules`.
 class CategoryValidation {
@@ -89,6 +100,47 @@ class CategoryValidation {
     required List<String> popularServices,
     required UserModel? actor,
   }) {
+    final details = validateEditInput(
+      name: name,
+      description: description,
+      actor: actor,
+    );
+
+    final cleanIcon = iconName.trim();
+    if (cleanIcon.isEmpty ||
+        cleanIcon.length > maxIconNameLength ||
+        cleanIcon.contains('/')) {
+      throw const InvalidCategoryException('Invalid category icon.');
+    }
+
+    final cleanPopular = popularServices
+        .map((service) => service.trim())
+        .where((service) => service.isNotEmpty)
+        .toList(growable: false);
+    if (cleanPopular.length > maxPopularServices) {
+      throw const InvalidCategoryException(
+        'Too many popular service tags.',
+      );
+    }
+
+    return (
+      name: details.name,
+      description: details.description,
+      iconName: cleanIcon,
+      popularServices: cleanPopular,
+    );
+  }
+
+  /// Checks the actor and the editable fields of a category (`ADM-5`).
+  ///
+  /// Returns the trimmed name and description. Throws
+  /// [UnauthorizedCategoryManagementException] for anyone other than an
+  /// active Platform Admin and [InvalidCategoryException] for invalid text.
+  static ({String name, String description}) validateEditInput({
+    required String name,
+    required String description,
+    required UserModel? actor,
+  }) {
     if (actor == null || !actor.isAdmin || !actor.isActive) {
       throw UnauthorizedCategoryManagementException(
         userId: actor?.id,
@@ -116,37 +168,21 @@ class CategoryValidation {
       );
     }
 
-    final cleanIcon = iconName.trim();
-    if (cleanIcon.isEmpty ||
-        cleanIcon.length > maxIconNameLength ||
-        cleanIcon.contains('/')) {
-      throw const InvalidCategoryException('Invalid category icon.');
-    }
-
-    final cleanPopular = popularServices
-        .map((service) => service.trim())
-        .where((service) => service.isNotEmpty)
-        .toList(growable: false);
-    if (cleanPopular.length > maxPopularServices) {
-      throw const InvalidCategoryException(
-        'Too many popular service tags.',
-      );
-    }
-
-    return (
-      name: name.trim(),
-      description: description.trim(),
-      iconName: cleanIcon,
-      popularServices: cleanPopular,
-    );
+    return (name: name.trim(), description: description.trim());
   }
 
+  /// Whether another category already uses [trimmedName], ignoring case.
+  ///
+  /// Pass [excludingId] when editing so the category's own name doesn't count.
   static bool hasDuplicateName(
     String trimmedName,
-    Iterable<CategoryModel> existing,
-  ) {
+    Iterable<CategoryModel> existing, {
+    String? excludingId,
+  }) {
     final target = trimmedName.trim().toLowerCase();
-    return existing.any((c) => c.name.trim().toLowerCase() == target);
+    return existing.any(
+      (c) => c.id != excludingId && c.name.trim().toLowerCase() == target,
+    );
   }
 
   static String buildUniqueCategoryId(
@@ -209,6 +245,21 @@ abstract class ICategoryService {
     required String description,
     String iconName = CategoryValidation.defaultIconName,
     List<String> popularServices = const [],
+    required UserModel? actor,
+  });
+
+  /// Corrects an existing category's name and description (`ADM-5` / `SCRUM-97`).
+  ///
+  /// Only those two fields change. The category keeps its ID, so providers
+  /// and offerings linked to it stay linked; its icon, provider count, active
+  /// flag and popular services are left as they are. Throws
+  /// [UnauthorizedCategoryManagementException], [InvalidCategoryException],
+  /// [DuplicateCategoryException] or [CategoryNotFoundException] without
+  /// changing the record.
+  Future<CategoryModel> updateCategory({
+    required String categoryId,
+    required String name,
+    required String description,
     required UserModel? actor,
   });
 
@@ -352,6 +403,38 @@ class CategoryService implements ICategoryService {
     );
     _categories.add(created);
     return created;
+  }
+
+  @override
+  Future<CategoryModel> updateCategory({
+    required String categoryId,
+    required String name,
+    required String description,
+    required UserModel? actor,
+  }) async {
+    final validated = CategoryValidation.validateEditInput(
+      name: name,
+      description: description,
+      actor: actor,
+    );
+
+    final index = _categories.indexWhere((cat) => cat.id == categoryId);
+    if (index == -1) throw CategoryNotFoundException(categoryId);
+
+    if (CategoryValidation.hasDuplicateName(
+      validated.name,
+      _categories,
+      excludingId: categoryId,
+    )) {
+      throw DuplicateCategoryException(validated.name);
+    }
+
+    final updated = _categories[index].copyWith(
+      name: validated.name,
+      description: validated.description,
+    );
+    _categories[index] = updated;
+    return updated;
   }
 
   @override

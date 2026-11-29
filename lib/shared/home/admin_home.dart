@@ -6,6 +6,7 @@ import 'package:service_pilot/core/theme/app_theme.dart';
 import 'package:service_pilot/features/admin/providers/admin_provider_approval_provider.dart';
 import 'package:service_pilot/features/admin/screens/admin_account_lookup_screen.dart';
 import 'package:service_pilot/features/admin/screens/admin_add_category_screen.dart';
+import 'package:service_pilot/features/admin/screens/admin_category_list_screen.dart';
 import 'package:service_pilot/features/providers/models/provider_model.dart';
 import 'package:service_pilot/features/providers/widgets/provider_type_badge.dart';
 import 'package:service_pilot/l10n/l10n.dart';
@@ -143,6 +144,15 @@ class AdminHome extends ConsumerWidget {
                     icon: Icons.category_outlined,
                     wrapLabel: true,
                     onPressed: () => context.push(AdminAddCategoryScreen.path),
+                  ),
+                  const SizedBox(height: 12),
+                  SpSecondaryButton(
+                    key: const Key('admin_home_edit_categories_button'),
+                    label: l10n.adminEditCategoriesTitle,
+                    icon: Icons.edit_note_rounded,
+                    wrapLabel: true,
+                    onPressed: () =>
+                        context.push(AdminCategoryListScreen.path),
                   ),
                   const SizedBox(height: 20),
                 ],
