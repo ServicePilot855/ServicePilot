@@ -1,11 +1,11 @@
 {
-    "name": "service_pilot",
-    "short_name": "service_pilot",
+    "name": "ServicePilot",
+    "short_name": "ServicePilot",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Book home repairs, maintenance and cleaning in Phnom Penh.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
