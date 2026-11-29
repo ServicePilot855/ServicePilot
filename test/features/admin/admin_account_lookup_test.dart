@@ -11,8 +11,8 @@ import 'package:service_pilot/core/auth/auth_state.dart';
 import 'package:service_pilot/core/constants/app_roles.dart';
 import 'package:service_pilot/core/router/app_router.dart';
 import 'package:service_pilot/core/theme/app_theme.dart';
-import 'package:service_pilot/features/admin/screens/admin_account_lookup_screen.dart';
-import 'package:service_pilot/features/admin/services/admin_account_lookup_service.dart';
+import 'package:service_pilot/features/admin/screens/admin_support_lookup_screen.dart';
+import 'package:service_pilot/features/admin/services/admin_support_lookup_service.dart';
 import 'package:service_pilot/features/auth/models/user_model.dart';
 import 'package:service_pilot/features/providers/providers/provider_provider.dart';
 import 'package:service_pilot/features/providers/services/provider_service.dart';
@@ -42,14 +42,15 @@ class _SignedIn extends AuthNotifier {
 void main() {
   Widget app({
     required UserModel user,
-    required AdminAccountLookupService service,
+    required AdminSupportLookupService service,
     Locale locale = const Locale('en'),
   }) {
     return ProviderScope(
       overrides: [
         authProvider.overrideWith(() => _SignedIn(user)),
-        providerServiceProvider.overrideWithValue(ProviderService(initialProviders: [])),
-        adminAccountLookupServiceProvider.overrideWithValue(service),
+        providerServiceProvider
+            .overrideWithValue(ProviderService(initialProviders: [])),
+        adminSupportLookupServiceProvider.overrideWithValue(service),
       ],
       child: Consumer(
         builder: (_, ref, __) => MaterialApp.router(
@@ -69,9 +70,9 @@ void main() {
     );
   }
 
-  AdminAccountLookupService service(MockClient client) {
+  AdminSupportLookupService service(MockClient client) {
     addTearDown(client.close);
-    return AdminAccountLookupService(
+    return AdminSupportLookupService(
       client: client,
       projectId: 'demo-servicepilot',
       origin: Uri.https('firestore.googleapis.com'),
@@ -153,11 +154,89 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2500));
     await tester.pumpAndSettle();
     final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
-    router.go(AdminAccountLookupScreen.path);
+    router.go(AdminSupportLookupScreen.accountPath);
     await tester.pumpAndSettle();
     expect(router.routerDelegate.currentConfiguration.uri.path,
         '/home/technician');
-    expect(find.byType(AdminAccountLookupScreen), findsNothing);
+    expect(find.byType(AdminSupportLookupScreen), findsNothing);
+  });
+
+  testWidgets('booking lookup shows the exact case summary and a missing state',
+      (tester) async {
+    final requests = <http.Request>[];
+    await tester.pumpWidget(app(
+      user: _admin,
+      service: service(MockClient((request) async {
+        requests.add(request);
+        return http.Response(
+          request.body.contains('/bookings/case-123')
+              ? '''[{"document":{"fields":{
+                   "status":{"stringValue":"confirmed"},
+                   "providerId":{"stringValue":"provider-1"},
+                   "providerName":{"stringValue":"Demo Plumbing"},
+                   "address":{"stringValue":"Private address"}
+                 }}}]'''
+              : '[{"readTime":"2026-11-29T00:00:00Z"}]',
+          200,
+        );
+      })),
+    ));
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Find a booking'));
+    await tester.pumpAndSettle();
+
+    tester.view.physicalSize = const Size(360, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpAndSettle();
+    final input = find.byKey(const Key('admin_booking_id'));
+    final search = find.text('Search');
+    await tester.enterText(input, ' case-123 ');
+    await tester.tap(search);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Booking summary'), findsOneWidget);
+    expect(find.text('case-123'), findsOneWidget);
+    expect(find.text('Demo Plumbing'), findsOneWidget);
+    expect(find.text('Confirmed'), findsOneWidget);
+    expect(find.text('Private address'), findsNothing);
+    final request = requests.single;
+    expect(request.method, 'POST');
+    expect(request.url.path, endsWith('/documents:runQuery'));
+    final query = jsonDecode(request.body)['structuredQuery'];
+    expect(query['select']['fields'], [
+      {'fieldPath': 'status'},
+      {'fieldPath': 'providerId'},
+      {'fieldPath': 'providerName'},
+    ]);
+    expect(query['where']['fieldFilter']['value']['referenceValue'],
+        'projects/demo-servicepilot/databases/(default)/documents/bookings/case-123');
+
+    await tester.enterText(input, 'missing-booking');
+    await tester.tap(search);
+    await tester.pumpAndSettle();
+    expect(find.text('No booking found for this ID.'), findsOneWidget);
+    expect(find.text('Demo Plumbing'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a regular user cannot open the booking lookup URL',
+      (tester) async {
+    await tester.pumpWidget(app(
+      user: _admin.copyWith(role: AppRole.homeowner),
+      service: service(
+          MockClient((_) async => throw StateError('Unexpected lookup'))),
+    ));
+    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pumpAndSettle();
+    final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+    router.go(AdminSupportLookupScreen.bookingPath);
+    await tester.pumpAndSettle();
+    expect(router.routerDelegate.currentConfiguration.uri.path,
+        AppRole.homeowner.homeRoute);
+    expect(find.byKey(const Key('admin_booking_id')), findsNothing);
   });
 
   testWidgets(
@@ -172,10 +251,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 2500));
     await tester.pumpAndSettle();
     final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
-    router.go(AdminAccountLookupScreen.path);
+    router.go(AdminSupportLookupScreen.accountPath);
     await tester.pumpAndSettle();
     final l10n = AppLocalizations.of(
-      tester.element(find.byType(AdminAccountLookupScreen)),
+      tester.element(find.byType(AdminSupportLookupScreen)),
     )!;
     await tester.enterText(find.byKey(const Key('admin_account_id')), 'known');
     await tester.tap(find.text(l10n.adminAccountLookupSearch));

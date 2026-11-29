@@ -1191,6 +1191,32 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adminAccountStatusSuspended => 'Suspended';
 
   @override
+  String get adminBookingLookupTitle => 'Find a booking';
+
+  @override
+  String get adminBookingLookupInvalid => 'Enter a valid booking reference.';
+
+  @override
+  String get adminBookingLookupResult => 'Booking summary';
+
+  @override
+  String get adminBookingLookupProvider => 'Provider';
+
+  @override
+  String get adminBookingLookupStatus => 'Status';
+
+  @override
+  String get adminBookingLookupEmpty => 'No booking found for this ID.';
+
+  @override
+  String get adminBookingLookupDenied =>
+      'Only active Platform Admins can look up bookings.';
+
+  @override
+  String get adminBookingLookupError =>
+      'Could not look up the booking. Please try again.';
+
+  @override
   String get adminPendingProvidersSection => 'Pending provider applications';
 
   @override

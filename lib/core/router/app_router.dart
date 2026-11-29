@@ -5,10 +5,10 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:service_pilot/core/auth/auth_provider.dart';
 import 'package:service_pilot/core/auth/auth_state.dart';
 import 'package:service_pilot/core/constants/app_roles.dart';
-import 'package:service_pilot/features/admin/screens/admin_account_lookup_screen.dart';
 import 'package:service_pilot/features/admin/screens/admin_add_category_screen.dart';
 import 'package:service_pilot/features/admin/screens/admin_category_list_screen.dart';
 import 'package:service_pilot/features/admin/screens/admin_edit_category_screen.dart';
+import 'package:service_pilot/features/admin/screens/admin_support_lookup_screen.dart';
 import 'package:service_pilot/features/admin/screens/provider_review_screen.dart';
 import 'package:service_pilot/features/admin/screens/admin_pending_providers_screen.dart';
 import 'package:service_pilot/features/auth/screens/splash_screen.dart';
@@ -124,8 +124,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return authState.user.role.homeRoute;
       }
       if (isAuthenticated &&
-          (state.matchedLocation == AdminAccountLookupScreen.path ||
-              // Category catalog tools: list, add (ADM-4) and edit (ADM-5).
+          (state.matchedLocation == AdminSupportLookupScreen.accountPath ||
+              state.matchedLocation == AdminSupportLookupScreen.bookingPath ||
               state.matchedLocation.startsWith(AdminCategoryListScreen.path)) &&
           !authState.user.isActive) {
         return authState.user.role.homeRoute;
@@ -417,8 +417,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (_, __) => const AdminPendingProvidersScreen(),
       ),
       GoRoute(
-        path: AdminAccountLookupScreen.path,
-        builder: (_, __) => const AdminAccountLookupScreen(),
+        path: AdminSupportLookupScreen.accountPath,
+        builder: (_, __) => const AdminSupportLookupScreen.account(),
+      ),
+      GoRoute(
+        path: AdminSupportLookupScreen.bookingPath,
+        builder: (_, __) => const AdminSupportLookupScreen.booking(),
       ),
       GoRoute(
         path: AdminAddCategoryScreen.path,

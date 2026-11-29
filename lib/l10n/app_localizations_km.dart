@@ -1177,6 +1177,32 @@ class AppLocalizationsKm extends AppLocalizations {
   String get adminAccountStatusSuspended => 'បានផ្អាក';
 
   @override
+  String get adminBookingLookupTitle => 'ស្វែងរកការកក់';
+
+  @override
+  String get adminBookingLookupInvalid => 'សូមបញ្ចូលលេខយោងការកក់ត្រឹមត្រូវ។';
+
+  @override
+  String get adminBookingLookupResult => 'ព័ត៌មានសង្ខេបអំពីការកក់';
+
+  @override
+  String get adminBookingLookupProvider => 'អ្នកផ្តល់សេវា';
+
+  @override
+  String get adminBookingLookupStatus => 'ស្ថានភាព';
+
+  @override
+  String get adminBookingLookupEmpty => 'រកមិនឃើញការកក់សម្រាប់លេខសម្គាល់នេះទេ។';
+
+  @override
+  String get adminBookingLookupDenied =>
+      'មានតែអ្នកគ្រប់គ្រងប្រព័ន្ធដែលមានគណនីសកម្មប៉ុណ្ណោះដែលអាចស្វែងរកការកក់បាន។';
+
+  @override
+  String get adminBookingLookupError =>
+      'មិនអាចស្វែងរកការកក់បានទេ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
   String get adminPendingProvidersSection =>
       'ពាក្យស្នើសុំអ្នកផ្តល់សេវាដែលកំពុងរង់ចាំ';
 
