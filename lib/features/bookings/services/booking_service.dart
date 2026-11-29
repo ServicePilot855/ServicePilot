@@ -380,6 +380,7 @@ abstract class IBookingService {
     required String bookingId,
     required String providerId,
     DateTime? confirmedAppointmentAt,
+    String? confirmedBy,
   });
 
   /// Provider declines (`Declined`) a `Pending` request addressed to them.
@@ -937,6 +938,7 @@ class BookingService implements IBookingService {
     required String bookingId,
     required String providerId,
     DateTime? confirmedAppointmentAt,
+    String? confirmedBy,
   }) async {
     final index = _bookings.indexWhere((b) => b.id == bookingId);
     if (index == -1) {
@@ -969,12 +971,15 @@ class BookingService implements IBookingService {
         'The preferred appointment is unavailable or has changed.',
       );
     }
+    final actorId = (confirmedBy != null && confirmedBy.isNotEmpty)
+        ? confirmedBy
+        : providerId;
     final updated = booking.copyWith(
       status: BookingStatus.confirmed,
       clearAssignment: true,
       confirmedAppointmentAt: booking.preferredDateTime,
       confirmedAt: now,
-      confirmedBy: providerId,
+      confirmedBy: actorId,
       updatedAt: now,
     );
     _bookings[index] = updated;

@@ -7,6 +7,7 @@ import 'package:service_pilot/features/bookings/models/provider_service_record.d
 import 'package:service_pilot/features/bookings/models/technician_job.dart';
 import 'package:service_pilot/features/bookings/services/booking_service.dart';
 import 'package:service_pilot/features/bookings/services/firestore_booking_service.dart';
+import 'package:service_pilot/features/providers/providers/provider_provider.dart';
 import 'package:service_pilot/features/quotes/providers/quote_provider.dart';
 import 'package:service_pilot/features/quotes/services/quote_service.dart';
 
@@ -44,11 +45,18 @@ final customerBookingsProvider =
   return service.getCustomerBookings(customerId);
 });
 
+String? _bookingInboxProviderId(Ref ref) {
+  final user = ref.watch(currentUserProvider);
+  if (user?.canViewBookingInbox != true) return null;
+  final providerId = ref.watch(currentProviderIdProvider);
+  return providerId.isEmpty ? null : providerId;
+}
+
 final incomingBookingRequestsProvider =
     FutureProvider.autoDispose<List<IncomingBookingRequest>>((ref) async {
-  final user = ref.watch(currentUserProvider);
-  if (user == null || !user.canViewBookingInbox) return const [];
-  return ref.watch(bookingServiceProvider).getIncomingRequests(user.id);
+  final providerId = _bookingInboxProviderId(ref);
+  if (providerId == null) return const [];
+  return ref.watch(bookingServiceProvider).getIncomingRequests(providerId);
 });
 
 final incomingBookingRequestProvider =
@@ -56,18 +64,18 @@ final incomingBookingRequestProvider =
   ref,
   bookingId,
 ) async {
-  final user = ref.watch(currentUserProvider);
-  if (user == null || !user.canViewBookingInbox) return null;
+  final providerId = _bookingInboxProviderId(ref);
+  if (providerId == null) return null;
   return ref
       .watch(bookingServiceProvider)
-      .getIncomingRequest(user.id, bookingId);
+      .getIncomingRequest(providerId, bookingId);
 });
 
 final declinedBookingRequestsProvider =
     FutureProvider.autoDispose<List<IncomingBookingRequest>>((ref) {
-  final user = ref.watch(currentUserProvider);
-  if (user == null || !user.canViewBookingInbox) return const [];
-  return ref.watch(bookingServiceProvider).getDeclinedRequests(user.id);
+  final providerId = _bookingInboxProviderId(ref);
+  if (providerId == null) return const [];
+  return ref.watch(bookingServiceProvider).getDeclinedRequests(providerId);
 });
 
 final declinedBookingRequestProvider =
@@ -75,11 +83,11 @@ final declinedBookingRequestProvider =
   ref,
   bookingId,
 ) {
-  final user = ref.watch(currentUserProvider);
-  if (user == null || !user.canViewBookingInbox) return null;
+  final providerId = _bookingInboxProviderId(ref);
+  if (providerId == null) return null;
   return ref
       .watch(bookingServiceProvider)
-      .getDeclinedRequest(user.id, bookingId);
+      .getDeclinedRequest(providerId, bookingId);
 });
 
 /// Fetches a single booking by its unique ID.
@@ -150,9 +158,9 @@ final liveProviderActiveBookingsProvider =
 /// currently signed-in provider account (BOOK-5 / SCRUM-90).
 final providerServiceRecordsProvider =
     FutureProvider.autoDispose<List<ProviderServiceRecord>>((ref) async {
-  final user = ref.watch(currentUserProvider);
-  if (user == null || !user.canViewBookingInbox) return const [];
-  return ref.watch(bookingServiceProvider).getProviderServiceRecords(user.id);
+  final providerId = _bookingInboxProviderId(ref);
+  if (providerId == null) return const [];
+  return ref.watch(bookingServiceProvider).getProviderServiceRecords(providerId);
 });
 
 /// Live jobs assigned to the signed-in company technician
