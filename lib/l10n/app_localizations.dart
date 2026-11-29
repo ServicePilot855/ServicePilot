@@ -4057,6 +4057,108 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not save your changes. Check your connection and try again.'**
   String get adminEditCategoryError;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get navBookings;
+
+  /// No description provided for @navQuotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Quotes'**
+  String get navQuotes;
+
+  /// No description provided for @navAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get navAccount;
+
+  /// No description provided for @navJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs'**
+  String get navJobs;
+
+  /// No description provided for @navServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Services'**
+  String get navServices;
+
+  /// No description provided for @navOverview.
+  ///
+  /// In en, this message translates to:
+  /// **'Overview'**
+  String get navOverview;
+
+  /// No description provided for @navTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get navTools;
+
+  /// No description provided for @navBarLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Main navigation'**
+  String get navBarLabel;
+
+  /// No description provided for @homeBookingHistory.
+  ///
+  /// In en, this message translates to:
+  /// **'Booking history'**
+  String get homeBookingHistory;
+
+  /// No description provided for @accountEmailLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Email'**
+  String get accountEmailLabel;
+
+  /// No description provided for @accountPhoneLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Phone'**
+  String get accountPhoneLabel;
+
+  /// No description provided for @accountCompanyLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Company'**
+  String get accountCompanyLabel;
+
+  /// No description provided for @adminToolsSupportSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Support'**
+  String get adminToolsSupportSection;
+
+  /// No description provided for @adminToolsCatalogSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Service catalog'**
+  String get adminToolsCatalogSection;
+
+  /// No description provided for @homeServicesTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Available services'**
+  String get homeServicesTitle;
+
+  /// Screen reader name of a service card on the home tab.
+  ///
+  /// In en, this message translates to:
+  /// **'{service} by {provider}'**
+  String homeServiceOpenSemantics(String service, String provider);
 }
 
 class _AppLocalizationsDelegate

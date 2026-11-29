@@ -123,7 +123,8 @@ class SpSecondaryButton extends StatelessWidget {
             focusColor: outlineColor == null ? null : AppTheme.primarySoft,
             child: Container(
               alignment: Alignment.center,
-              constraints: const BoxConstraints(minHeight: AppTheme.controlHeight),
+              constraints:
+                  const BoxConstraints(minHeight: AppTheme.controlHeight),
               padding: wrapLabel
                   ? const EdgeInsets.symmetric(vertical: 8)
                   : EdgeInsets.zero,
@@ -144,7 +145,8 @@ class SpSecondaryButton extends StatelessWidget {
 
 /// "Continue with Google" style button with the multicolour G.
 class SpGoogleButton extends StatelessWidget {
-  const SpGoogleButton({super.key, required this.label, required this.onPressed});
+  const SpGoogleButton(
+      {super.key, required this.label, required this.onPressed});
 
   final String label;
   final VoidCallback? onPressed;
@@ -226,7 +228,8 @@ class _Content extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final lead = leading ?? (icon == null ? null : Icon(icon, size: 20, color: color));
+    final lead =
+        leading ?? (icon == null ? null : Icon(icon, size: 20, color: color));
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Row(

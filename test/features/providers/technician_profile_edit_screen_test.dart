@@ -89,6 +89,8 @@ void main() {
       'technician home opens a prefilled editor and saves corrected details',
       (tester) async {
     await openApp(tester, owner);
+    await tester.tap(find.byKey(const Key('nav_account')));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Edit technician profile'));
     await tester.pumpAndSettle();
 

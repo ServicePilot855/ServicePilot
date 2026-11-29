@@ -2310,4 +2310,57 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adminEditCategoryError =>
       'Could not save your changes. Check your connection and try again.';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navBookings => 'Bookings';
+
+  @override
+  String get navQuotes => 'Quotes';
+
+  @override
+  String get navAccount => 'Account';
+
+  @override
+  String get navJobs => 'Jobs';
+
+  @override
+  String get navServices => 'Services';
+
+  @override
+  String get navOverview => 'Overview';
+
+  @override
+  String get navTools => 'Tools';
+
+  @override
+  String get navBarLabel => 'Main navigation';
+
+  @override
+  String get homeBookingHistory => 'Booking history';
+
+  @override
+  String get accountEmailLabel => 'Email';
+
+  @override
+  String get accountPhoneLabel => 'Phone';
+
+  @override
+  String get accountCompanyLabel => 'Company';
+
+  @override
+  String get adminToolsSupportSection => 'Support';
+
+  @override
+  String get adminToolsCatalogSection => 'Service catalog';
+
+  @override
+  String get homeServicesTitle => 'Available services';
+
+  @override
+  String homeServiceOpenSemantics(String service, String provider) {
+    return '$service by $provider';
+  }
 }

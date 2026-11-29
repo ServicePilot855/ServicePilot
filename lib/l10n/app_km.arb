@@ -446,5 +446,23 @@
   "adminEditCategoryNotFoundTitle": "រកមិនឃើញប្រភេទសេវាកម្ម",
   "adminEditCategoryNotFound": "ប្រភេទសេវាកម្មនេះមិនមាននៅក្នុងបញ្ជីទៀតទេ។ សូមត្រឡប់ក្រោយ ហើយជ្រើសរើសមួយផ្សេងទៀត។",
   "adminEditCategoryLoadError": "មិនអាចផ្ទុកប្រភេទសេវាកម្មនេះបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។",
-  "adminEditCategoryError": "មិនអាចរក្សាទុកការផ្លាស់ប្តូររបស់អ្នកបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។"
+  "adminEditCategoryError": "មិនអាចរក្សាទុកការផ្លាស់ប្តូររបស់អ្នកបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។",
+
+  "navHome": "ទំព័រដើម",
+  "navBookings": "ការកក់",
+  "navQuotes": "សម្រង់តម្លៃ",
+  "navAccount": "គណនី",
+  "navJobs": "ការងារ",
+  "navServices": "សេវាកម្ម",
+  "navOverview": "ទិដ្ឋភាពទូទៅ",
+  "navTools": "ឧបករណ៍",
+  "navBarLabel": "ម៉ឺនុយមេ",
+  "homeBookingHistory": "ប្រវត្តិការកក់",
+  "accountEmailLabel": "អ៊ីមែល",
+  "accountPhoneLabel": "ទូរស័ព្ទ",
+  "accountCompanyLabel": "ក្រុមហ៊ុន",
+  "adminToolsSupportSection": "ជំនួយគាំទ្រ",
+  "adminToolsCatalogSection": "បញ្ជីសេវាកម្ម",
+  "homeServicesTitle": "សេវាកម្មដែលមាន",
+  "homeServiceOpenSemantics": "{service} ដោយ {provider}"
 }

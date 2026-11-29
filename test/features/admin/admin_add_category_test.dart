@@ -107,6 +107,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 2500));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('nav_tools')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('admin_home_add_category_button')));
       await tester.pumpAndSettle();
       expect(find.byType(AdminAddCategoryScreen), findsOneWidget);
@@ -157,10 +159,6 @@ void main() {
       );
       expect(homeCard, findsOneWidget);
       expect(find.text('Pest Control'), findsOneWidget);
-      expect(
-        find.text('Termite treatment, rodent control, and home spraying.'),
-        findsOneWidget,
-      );
 
       await tester.scrollUntilVisible(
         find.byKey(const Key('customer_home_search_bar')),
@@ -200,6 +198,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 2500));
       await tester.pumpAndSettle();
 
+      await tester.tap(find.byKey(const Key('nav_tools')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('admin_home_add_category_button')));
       await tester.pumpAndSettle();
 
@@ -343,6 +343,8 @@ void main() {
         await tester.pump(const Duration(milliseconds: 2500));
         await tester.pumpAndSettle();
 
+        await tester.tap(find.byKey(const Key('nav_tools')));
+        await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('admin_home_add_category_button')));
         await tester.pumpAndSettle();
 

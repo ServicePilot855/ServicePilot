@@ -274,6 +274,8 @@ void main() {
     await tester.pageBack();
     await tester.pumpAndSettle();
 
+    await tester.tap(find.byKey(const Key('nav_bookings')));
+    await tester.pumpAndSettle();
     final booking = find.byKey(const Key('home_booking_bk-pending-01'));
     await tester.ensureVisible(booking);
     await tester.pumpAndSettle();
@@ -290,10 +292,7 @@ void main() {
 
   testWidgets('Technician home still uses the shared page background', (tester) async {
     await open(tester, '/home/technician', role: AppRole.independentProvider);
-    expect(
-      find.text('Your job board and earnings dashboard are coming soon.'),
-      findsOneWidget,
-    );
+    expect(find.byKey(const Key('nav_jobs')), findsOneWidget);
     expect(
       tester.widget<Scaffold>(find.byType(Scaffold)).backgroundColor,
       AppTheme.background,
@@ -411,7 +410,6 @@ void main() {
           final browseStyle = tester.widget<TextButton>(browseButton).style!;
           expect(browseStyle.backgroundColor!.resolve({}), AppTheme.surface);
           expect(browseStyle.side!.resolve({})!.color, AppTheme.browseControlBorder);
-          await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.sendKeyEvent(LogicalKeyboardKey.tab);
           await tester.pumpAndSettle();
           final focusedOutline = find.descendant(

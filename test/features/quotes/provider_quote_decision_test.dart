@@ -170,6 +170,8 @@ void main() {
         });
 
         await pumpApp(tester, path: role.homeRoute, user: user, quotes: quotes);
+        await tester.tap(find.byKey(const Key('nav_quotes')));
+        await tester.pumpAndSettle();
         expect(cards, findsNWidgets(20));
         expect(find.byKey(Key('${prefix}00')), findsNothing);
         final more = find.text('Show older quote requests');
@@ -225,6 +227,8 @@ void main() {
         width: 320,
         textScale: 1.3,
       );
+      await tester.tap(find.byKey(const Key('nav_quotes')));
+      await tester.pumpAndSettle();
 
       final card = find.byKey(const Key('provider_quote_card_q-new'));
       await tester.ensureVisible(card);
@@ -272,6 +276,8 @@ void main() {
           user: independentUser(),
           quotes: quotes,
         );
+        await tester.tap(find.byKey(const Key('nav_quotes')));
+        await tester.pumpAndSettle();
 
         // Owned quotes with price & decision are visible.
         expect(find.byKey(const Key('provider_quote_card_q-approved')), findsOneWidget);
@@ -372,6 +378,8 @@ void main() {
           user: companyAdminUser(),
           quotes: quotes,
         );
+        await tester.tap(find.byKey(const Key('nav_quotes')));
+        await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('provider_quote_card_q-co-approved')), findsOneWidget);
         expect(find.byKey(const Key('provider_quote_card_q-co-rejected')), findsOneWidget);
@@ -490,6 +498,8 @@ void main() {
           user: seededTech,
           quotes: quotes,
         );
+        await tester.tap(find.byKey(const Key('nav_quotes')));
+        await tester.pumpAndSettle();
 
         expect(find.byKey(const Key('provider_quote_card_q-virak-1')), findsOneWidget);
         expect(find.text('\$55.00'), findsOneWidget);
