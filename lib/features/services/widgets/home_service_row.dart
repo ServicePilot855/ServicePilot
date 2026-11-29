@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,11 +33,7 @@ class HomeServiceRow extends ConsumerWidget {
           ),
         ),
         const SizedBox(height: 12),
-        // Unclipped so cards slide through the page gutter to the screen edge.
-        SingleChildScrollView(
-          key: const Key('home_service_row'),
-          scrollDirection: Axis.horizontal,
-          clipBehavior: Clip.none,
+        _SidewaysScroller(
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -55,6 +53,69 @@ class HomeServiceRow extends ConsumerWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// The scrolling part of the services row.
+///
+/// Flutter only drags scroll views with touch by default, so on the web a
+/// mouse could not move the row. This lets a mouse or trackpad drag it, and
+/// shows a scrollbar under the cards when a mouse is likely, so people can
+/// see there is more and drag the thumb.
+class _SidewaysScroller extends StatefulWidget {
+  const _SidewaysScroller({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_SidewaysScroller> createState() => _SidewaysScrollerState();
+}
+
+class _SidewaysScrollerState extends State<_SidewaysScroller> {
+  final _controller = ScrollController();
+
+  static bool get _pointerPlatform =>
+      kIsWeb ||
+      defaultTargetPlatform == TargetPlatform.windows ||
+      defaultTargetPlatform == TargetPlatform.macOS ||
+      defaultTargetPlatform == TargetPlatform.linux;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final showBar = _pointerPlatform;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // On a phone the row slides through the page gutter to the screen
+        // edge. On a wide screen the page is capped, so cards painted past
+        // the column could not be grabbed; clip the row to the column there.
+        final wide =
+            MediaQuery.sizeOf(context).width - constraints.maxWidth > 80;
+        return ScrollConfiguration(
+          behavior: ScrollConfiguration.of(context).copyWith(
+            dragDevices: PointerDeviceKind.values.toSet(),
+            scrollbars: false,
+          ),
+          child: Scrollbar(
+            controller: _controller,
+            thumbVisibility: showBar,
+            child: SingleChildScrollView(
+              key: const Key('home_service_row'),
+              controller: _controller,
+              scrollDirection: Axis.horizontal,
+              clipBehavior: wide ? Clip.hardEdge : Clip.none,
+              padding: EdgeInsets.only(bottom: showBar ? 14 : 0),
+              child: widget.child,
+            ),
+          ),
+        );
+      },
     );
   }
 }
