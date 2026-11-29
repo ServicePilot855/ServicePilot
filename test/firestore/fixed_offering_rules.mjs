@@ -120,4 +120,26 @@ for (const [actor, token, overrides] of invalidCases) {
   await write(`offerings/${record.id}`, record, token, 403);
   await request(`${documents}/offerings/${record.id}`, { token: 'owner', status: 404 });
 }
+// OFFER-4 (SCRUM-79): only the owner may withdraw or republish a listing, and
+// the change must be availability only.
+{
+  const record = listing(technician);
+  const path = `offerings/${record.id}`;
+  await write(path, record, technician.token);
+
+  await write(path, { ...record, isActive: false }, otherCompany.token, 403);
+  await write(path, { ...record, isActive: false, title: 'Edited while withdrawn' }, technician.token, 403);
+  await write(path, { ...record, isActive: false }, technician.token);
+
+  // A withdrawn listing is no longer publicly readable.
+  await request(`${documents}/${path}`, { status: 403 });
+  assert.equal(
+    (await request(`${documents}/${path}`, { token: technician.token })).fields.isActive.booleanValue,
+    false,
+  );
+
+  await write(path, record, technician.token);
+  await request(`${documents}/${path}`);
+}
+
 console.log('Fixed offering persistence, public visibility, and rule isolation passed.');

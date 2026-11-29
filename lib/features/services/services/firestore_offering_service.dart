@@ -161,6 +161,93 @@ class FirestoreOfferingService implements IOfferingService {
   }
 
   @override
+  Future<OfferingModel> withdrawOffering({
+    required String offeringId,
+    required String providerId,
+  }) {
+    return _setAvailability(
+      offeringId: offeringId,
+      providerId: providerId,
+      isActive: false,
+    );
+  }
+
+  @override
+  Future<OfferingModel> restoreOffering({
+    required String offeringId,
+    required String providerId,
+  }) {
+    return _setAvailability(
+      offeringId: offeringId,
+      providerId: providerId,
+      isActive: true,
+    );
+  }
+
+  /// OFFER-4 (SCRUM-79): the availability flag is the only field changed, and
+  /// the rules accept it only from the owning provider.
+  Future<OfferingModel> _setAvailability({
+    required String offeringId,
+    required String providerId,
+    required bool isActive,
+  }) async {
+    if (!_hasFirestore) {
+      return isActive
+          ? _fallbackService.restoreOffering(
+              offeringId: offeringId,
+              providerId: providerId,
+            )
+          : _fallbackService.withdrawOffering(
+              offeringId: offeringId,
+              providerId: providerId,
+            );
+    }
+
+    final docRef = _firestore.collection(collectionName).doc(offeringId);
+    final updated = await _firestore.runTransaction<OfferingModel>((
+      transaction,
+    ) async {
+      final snapshot = await transaction.get(docRef);
+      final data = snapshot.data();
+      if (!snapshot.exists || data == null) {
+        throw OfferingNotFoundException(offeringId);
+      }
+
+      final offering = OfferingModel.fromFirestore(snapshot);
+      if (offering.providerId != providerId) {
+        throw UnauthorizedOfferingAvailabilityException(
+          offeringId: offeringId,
+          providerId: providerId,
+        );
+      }
+      if (offering.isActive == isActive) {
+        throw InvalidOfferingAvailabilityException(
+          offeringId: offeringId,
+          isActive: isActive,
+        );
+      }
+
+      final now = DateTime.now();
+      transaction.update(docRef, {
+        'isActive': isActive,
+        'updatedAt': now.toIso8601String(),
+      });
+      return offering.copyWith(isActive: isActive, updatedAt: now);
+    });
+
+    if (await _fallbackService.getOfferingById(updated.id) != null) {
+      try {
+        await _fallbackService.updateOffering(updated);
+      } catch (e) {
+        debugPrint(
+          '[FirestoreOfferingService] Could not cache availability change: $e',
+        );
+      }
+    }
+    return updated;
+  }
+
+  @override
   Future<void> deleteOffering(String id) async {
     if (Firebase.apps.isNotEmpty) {
       try {

@@ -202,6 +202,7 @@ class _CreateOfferingScreenState extends ConsumerState<CreateOfferingScreen> {
 
       if (!mounted) return;
       ref.invalidate(offeringsByProviderProvider(providerId));
+      ref.invalidate(manageableOfferingsProvider(providerId));
       ref.invalidate(offeringsByCategoryProvider(categoryId));
       if (existing != null) {
         ref.invalidate(offeringDetailProvider(existing.id));

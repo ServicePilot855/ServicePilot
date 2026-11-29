@@ -998,6 +998,53 @@ class AppLocalizationsKm extends AppLocalizations {
   String get offeringEditUnavailable => 'មិនអាចកែសម្រួលសេវាកម្មនេះបានទេ។';
 
   @override
+  String get offeringWithdrawnBadge => 'បានដកចេញ';
+
+  @override
+  String get offeringWithdrawAction => 'ដកសេវាកម្មចេញ';
+
+  @override
+  String get offeringRepublishAction => 'ផ្សព្វផ្សាយសេវាកម្មឡើងវិញ';
+
+  @override
+  String get offeringWithdrawDialogTitle => 'ដកសេវាកម្មនេះចេញមែនទេ?';
+
+  @override
+  String get offeringWithdrawDialogBody =>
+      'អតិថិជននឹងលែងឃើញសេវាកម្មនេះ មិនអាចដាក់ក្នុងកន្ត្រក ឬស្នើសុំសម្រង់តម្លៃបានទេ។ ការកក់ និងសម្រង់តម្លៃដែលបានអនុម័តរួច នៅតែមាននៅក្នុងកំណត់ត្រារបស់អ្នក។';
+
+  @override
+  String get offeringWithdrawConfirm => 'ដកសេវាកម្មចេញ';
+
+  @override
+  String get offeringWithdrawKeep => 'រក្សាទុកឱ្យដំណើរការ';
+
+  @override
+  String get offeringRepublishDialogTitle =>
+      'ផ្សព្វផ្សាយសេវាកម្មនេះឡើងវិញមែនទេ?';
+
+  @override
+  String get offeringRepublishDialogBody =>
+      'អតិថិជននឹងឃើញសេវាកម្មនេះម្តងទៀត ហើយអាចកក់ ឬស្នើសុំសម្រង់តម្លៃបាន។';
+
+  @override
+  String get offeringRepublishConfirm => 'ផ្សព្វផ្សាយឡើងវិញ';
+
+  @override
+  String get offeringRepublishKeep => 'រក្សាទុកជាបានដកចេញ';
+
+  @override
+  String get offeringAvailabilityNotAuthorized =>
+      'អ្នកអាចផ្លាស់ប្តូរស្ថានភាពសេវាកម្មរបស់អ្នកប៉ុណ្ណោះ។';
+
+  @override
+  String get offeringAvailabilityNotFound => 'សេវាកម្មនេះលែងមានហើយ។';
+
+  @override
+  String get offeringAvailabilityFailed =>
+      'មិនអាចធ្វើបច្ចុប្បន្នភាពសេវាកម្មនេះបានទេ។ សូមព្យាយាមម្តងទៀត។';
+
+  @override
   String get offeringHeaderTitle => 'សេវាកម្មថ្មី';
 
   @override

@@ -1008,6 +1008,52 @@ class AppLocalizationsEn extends AppLocalizations {
       'This listing is unavailable for editing.';
 
   @override
+  String get offeringWithdrawnBadge => 'Withdrawn';
+
+  @override
+  String get offeringWithdrawAction => 'Withdraw listing';
+
+  @override
+  String get offeringRepublishAction => 'Republish listing';
+
+  @override
+  String get offeringWithdrawDialogTitle => 'Withdraw this listing?';
+
+  @override
+  String get offeringWithdrawDialogBody =>
+      'Homeowners will no longer see it, add it to a cart, or request a quote for it. Existing bookings and approved quotes stay in your records.';
+
+  @override
+  String get offeringWithdrawConfirm => 'Withdraw listing';
+
+  @override
+  String get offeringWithdrawKeep => 'Keep it live';
+
+  @override
+  String get offeringRepublishDialogTitle => 'Republish this listing?';
+
+  @override
+  String get offeringRepublishDialogBody =>
+      'Homeowners will see it again and can book it or request a quote for it.';
+
+  @override
+  String get offeringRepublishConfirm => 'Republish listing';
+
+  @override
+  String get offeringRepublishKeep => 'Keep it withdrawn';
+
+  @override
+  String get offeringAvailabilityNotAuthorized =>
+      'You can only change the availability of your own listings.';
+
+  @override
+  String get offeringAvailabilityNotFound => 'This listing no longer exists.';
+
+  @override
+  String get offeringAvailabilityFailed =>
+      'Could not update this listing. Please try again.';
+
+  @override
   String get offeringHeaderTitle => 'New Service Offering';
 
   @override
