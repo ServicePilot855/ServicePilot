@@ -171,6 +171,73 @@ class FirestoreCategoryService implements ICategoryService {
     return created;
   }
 
+  @override
+  Future<CategoryModel> updateCategory({
+    required String categoryId,
+    required String name,
+    required String description,
+    required UserModel? actor,
+  }) async {
+    final validated = CategoryValidation.validateEditInput(
+      name: name,
+      description: description,
+      actor: actor,
+    );
+
+    if (_hasFirestore) {
+      final snapshot = await _firestore.collection(collectionName).get();
+      final existingDocs =
+          snapshot.docs.map((doc) => CategoryModel.fromFirestore(doc)).toList();
+      final current =
+          existingDocs.where((c) => c.id == categoryId).firstOrNull;
+      if (current == null) throw CategoryNotFoundException(categoryId);
+
+      if (CategoryValidation.hasDuplicateName(
+        validated.name,
+        existingDocs,
+        excludingId: categoryId,
+      )) {
+        throw DuplicateCategoryException(validated.name);
+      }
+
+      // A partial update: the ID, icon, provider count, active flag, popular
+      // services and createdAt stay exactly as stored.
+      try {
+        await _firestore.collection(collectionName).doc(categoryId).update({
+          'name': validated.name,
+          'description': validated.description,
+          'updatedAt': FieldValue.serverTimestamp(),
+        });
+      } on FirebaseException catch (e) {
+        if (e.code == 'not-found') throw CategoryNotFoundException(categoryId);
+        rethrow;
+      }
+
+      final updated = current.copyWith(
+        name: validated.name,
+        description: validated.description,
+      );
+      _upsertLocalCategory(updated);
+      return updated;
+    }
+
+    final index = _localCategories.indexWhere((c) => c.id == categoryId);
+    if (index == -1) throw CategoryNotFoundException(categoryId);
+    if (CategoryValidation.hasDuplicateName(
+      validated.name,
+      _localCategories,
+      excludingId: categoryId,
+    )) {
+      throw DuplicateCategoryException(validated.name);
+    }
+    final updated = _localCategories[index].copyWith(
+      name: validated.name,
+      description: validated.description,
+    );
+    _localCategories[index] = updated;
+    return updated;
+  }
+
   void _upsertLocalCategory(CategoryModel category) {
     final idx = _localCategories.indexWhere((c) => c.id == category.id);
     if (idx != -1) {

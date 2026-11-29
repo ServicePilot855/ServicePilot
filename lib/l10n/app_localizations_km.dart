@@ -2144,4 +2144,71 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get adminAddCategoryError =>
       'មិនអាចរក្សាទុកប្រភេទសេវាកម្មបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។';
+
+  @override
+  String get adminEditCategoriesTitle => 'កែប្រែប្រភេទសេវាកម្ម';
+
+  @override
+  String get adminEditCategoriesSubtitle =>
+      'ជ្រើសរើសប្រភេទសេវាកម្ម ដើម្បីកែឈ្មោះ ឬការពិពណ៌នាដែលម្ចាស់ផ្ទះឃើញ។';
+
+  @override
+  String get adminEditCategoriesLoading => 'កំពុងផ្ទុកប្រភេទសេវាកម្ម';
+
+  @override
+  String get adminEditCategoriesEmpty =>
+      'មិនទាន់មានប្រភេទសេវាកម្មសកម្មសម្រាប់កែប្រែនៅឡើយទេ។';
+
+  @override
+  String get adminEditCategoriesLoadError =>
+      'មិនអាចផ្ទុកប្រភេទសេវាកម្មបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។';
+
+  @override
+  String adminEditCategoryAction(String name) {
+    return 'កែប្រែ $name';
+  }
+
+  @override
+  String get adminEditCategoryTitle => 'កែប្រែប្រភេទសេវាកម្ម';
+
+  @override
+  String get adminEditCategorySubtitle =>
+      'កែឈ្មោះ ឬការពិពណ៌នាដែលម្ចាស់ផ្ទះឃើញ នៅពេលស្វែងរកសេវាកម្ម។';
+
+  @override
+  String get adminEditCategoryKeepsLinks =>
+      'ការរក្សាទុកនឹងរក្សាលេខសម្គាល់ប្រភេទសេវាកម្មនេះ ដូច្នេះអ្នកផ្តល់សេវា និងសេវាកម្មរបស់វានៅតែភ្ជាប់ជាមួយវា។';
+
+  @override
+  String get adminEditCategorySubmit => 'រក្សាទុកការផ្លាស់ប្តូរ';
+
+  @override
+  String get adminEditCategorySuccessTitle => 'បានកែប្រែប្រភេទសេវាកម្ម';
+
+  @override
+  String adminEditCategorySuccessMessage(String name) {
+    return 'ម្ចាស់ផ្ទះឥឡូវនេះឃើញ $name ជាមួយព័ត៌មានថ្មី។';
+  }
+
+  @override
+  String get adminEditCategoryDone => 'ត្រឡប់ទៅបញ្ជីប្រភេទសេវាកម្ម';
+
+  @override
+  String get adminEditCategoryDenied =>
+      'មានតែអ្នកគ្រប់គ្រងប្រព័ន្ធដែលមានគណនីសកម្មប៉ុណ្ណោះដែលអាចកែប្រែប្រភេទសេវាកម្មបាន។';
+
+  @override
+  String get adminEditCategoryNotFoundTitle => 'រកមិនឃើញប្រភេទសេវាកម្ម';
+
+  @override
+  String get adminEditCategoryNotFound =>
+      'ប្រភេទសេវាកម្មនេះមិនមាននៅក្នុងបញ្ជីទៀតទេ។ សូមត្រឡប់ក្រោយ ហើយជ្រើសរើសមួយផ្សេងទៀត។';
+
+  @override
+  String get adminEditCategoryLoadError =>
+      'មិនអាចផ្ទុកប្រភេទសេវាកម្មនេះបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។';
+
+  @override
+  String get adminEditCategoryError =>
+      'មិនអាចរក្សាទុកការផ្លាស់ប្តូររបស់អ្នកបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។';
 }

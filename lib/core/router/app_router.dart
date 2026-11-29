@@ -7,6 +7,8 @@ import 'package:service_pilot/core/auth/auth_state.dart';
 import 'package:service_pilot/core/constants/app_roles.dart';
 import 'package:service_pilot/features/admin/screens/admin_account_lookup_screen.dart';
 import 'package:service_pilot/features/admin/screens/admin_add_category_screen.dart';
+import 'package:service_pilot/features/admin/screens/admin_category_list_screen.dart';
+import 'package:service_pilot/features/admin/screens/admin_edit_category_screen.dart';
 import 'package:service_pilot/features/admin/screens/provider_review_screen.dart';
 import 'package:service_pilot/features/admin/screens/admin_pending_providers_screen.dart';
 import 'package:service_pilot/features/auth/screens/splash_screen.dart';
@@ -123,7 +125,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       }
       if (isAuthenticated &&
           (state.matchedLocation == AdminAccountLookupScreen.path ||
-              state.matchedLocation == AdminAddCategoryScreen.path) &&
+              // Category catalog tools: list, add (ADM-4) and edit (ADM-5).
+              state.matchedLocation.startsWith(AdminCategoryListScreen.path)) &&
           !authState.user.isActive) {
         return authState.user.role.homeRoute;
       }
@@ -420,6 +423,16 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AdminAddCategoryScreen.path,
         builder: (_, __) => const AdminAddCategoryScreen(),
+      ),
+      GoRoute(
+        path: AdminCategoryListScreen.path,
+        builder: (_, __) => const AdminCategoryListScreen(),
+      ),
+      GoRoute(
+        path: AdminEditCategoryScreen.routePath,
+        builder: (_, state) => AdminEditCategoryScreen(
+          categoryId: state.pathParameters['categoryId']!,
+        ),
       ),
 
       // ── Protected home routes ─────────────────────────────────────────
