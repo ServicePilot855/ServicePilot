@@ -2059,4 +2059,89 @@ class AppLocalizationsKm extends AppLocalizations {
   @override
   String get companyInviteTechnicianError =>
       'មិនអាចបង្កើតការអញ្ជើញបានទេ។ សូមប្រាកដថាក្រុមហ៊ុនរបស់អ្នកត្រូវបានផ្ទៀងផ្ទាត់ ហើយព្យាយាមម្តងទៀត។';
+
+  @override
+  String get adminAddCategoryTitle => 'បន្ថែមប្រភេទសេវាកម្ម';
+
+  @override
+  String get adminAddCategorySubtitle =>
+      'បង្កើតប្រភេទសេវាកម្មជួសជុលសកម្ម ដើម្បីឱ្យម្ចាស់ផ្ទះស្វែងរកសេវាពាក់ព័ន្ធបាន។';
+
+  @override
+  String get adminCategoryNameLabel => 'ឈ្មោះប្រភេទសេវាកម្ម';
+
+  @override
+  String get adminCategoryNameHint => 'ឧទាហរណ៍៖ ការកម្ចាត់សត្វល្អិត';
+
+  @override
+  String get adminCategoryNameRequired => 'សូមបញ្ចូលឈ្មោះប្រភេទសេវាកម្ម។';
+
+  @override
+  String get adminCategoryNameTooLong =>
+      'ឈ្មោះប្រភេទសេវាកម្មត្រូវមាន ១០០ តួអក្សរ ឬតិចជាងនេះ។';
+
+  @override
+  String get adminCategoryDescriptionLabel => 'ការពិពណ៌នា';
+
+  @override
+  String get adminCategoryDescriptionHint =>
+      'ឧទាហរណ៍៖ ការកម្ចាត់កណ្តៀរ កណ្តុរ និងការបាញ់ថ្នាំសត្វល្អិត';
+
+  @override
+  String get adminCategoryDescriptionRequired =>
+      'សូមបញ្ចូលការពិពណ៌នាប្រភេទសេវាកម្ម។';
+
+  @override
+  String get adminCategoryDescriptionTooLong =>
+      'ការពិពណ៌នាត្រូវមាន ៥០០ តួអក្សរ ឬតិចជាងនេះ។';
+
+  @override
+  String get adminCategoryIconLabel => 'រូបតំណាងប្រភេទ';
+
+  @override
+  String get adminCategoryIconTools => 'ជាង និងសោរ';
+
+  @override
+  String get adminCategoryIconAc => 'ម៉ាស៊ីនត្រជាក់';
+
+  @override
+  String get adminCategoryIconPlumbing => 'ប្រព័ន្ធទឹក';
+
+  @override
+  String get adminCategoryIconElectrical => 'អគ្គិសនី';
+
+  @override
+  String get adminCategoryIconAppliance => 'ឧបករណ៍ប្រើប្រាស់';
+
+  @override
+  String get adminCategoryIconCleaning => 'សម្អាត';
+
+  @override
+  String get adminCategoryIconGeneral => 'ជួសជុលទូទៅ';
+
+  @override
+  String get adminAddCategorySubmit => 'រក្សាទុកប្រភេទសេវាកម្ម';
+
+  @override
+  String get adminAddCategorySuccessTitle => 'បានរក្សាទុកប្រភេទសេវាកម្ម';
+
+  @override
+  String adminAddCategorySuccessMessage(String name) {
+    return '$name ឥឡូវនេះសកម្ម ហើយបង្ហាញក្នុងការស្វែងរកសេវាកម្មរបស់ម្ចាស់ផ្ទះ។';
+  }
+
+  @override
+  String get adminAddCategoryDone => 'ត្រឡប់ទៅផ្ទាំងគ្រប់គ្រង';
+
+  @override
+  String get adminAddCategoryDuplicate =>
+      'មានប្រភេទសេវាកម្មដែលមានឈ្មោះនេះរួចហើយ។';
+
+  @override
+  String get adminAddCategoryDenied =>
+      'មានតែអ្នកគ្រប់គ្រងប្រព័ន្ធដែលមានគណនីសកម្មប៉ុណ្ណោះដែលអាចបន្ថែមប្រភេទសេវាកម្មបាន។';
+
+  @override
+  String get adminAddCategoryError =>
+      'មិនអាចរក្សាទុកប្រភេទសេវាកម្មបានទេ។ សូមពិនិត្យការតភ្ជាប់ ហើយព្យាយាមម្តងទៀត។';
 }

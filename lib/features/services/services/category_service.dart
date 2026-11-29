@@ -1,8 +1,198 @@
+import 'package:service_pilot/core/constants/app_roles.dart';
+import 'package:service_pilot/features/auth/models/user_model.dart';
 import 'package:service_pilot/features/services/models/category_model.dart';
 
-/// Contract for category retrieval and search operations.
+/// Validation failure kind for category form fields.
+enum CategoryInputError {
+  required,
+  tooLong,
+}
+
+/// Thrown when a non-admin or inactive account attempts catalog administration.
+class UnauthorizedCategoryManagementException implements Exception {
+  final String? userId;
+  final String? role;
+
+  const UnauthorizedCategoryManagementException({this.userId, this.role});
+
+  @override
+  String toString() =>
+      'UnauthorizedCategoryManagementException(userId: $userId, role: $role)';
+}
+
+/// Thrown when category input fails required or length rules.
+class InvalidCategoryException implements Exception {
+  final String message;
+
+  const InvalidCategoryException(this.message);
+
+  @override
+  String toString() => 'InvalidCategoryException($message)';
+}
+
+/// Thrown when a category with the same name already exists in the catalog.
+class DuplicateCategoryException implements Exception {
+  final String categoryName;
+
+  const DuplicateCategoryException(this.categoryName);
+
+  @override
+  String toString() => 'DuplicateCategoryException($categoryName)';
+}
+
+/// Shared validation and ID generation rules for service categories (`ADM-4`).
 ///
-/// Corresponds to US-09 (SCRUM-41).
+/// Mirrors `/categories/{categoryId}` constraints in `firestore.rules`.
+class CategoryValidation {
+  CategoryValidation._();
+
+  static const int maxIdLength = 50;
+  static const int maxNameLength = 100;
+  static const int maxDescriptionLength = 500;
+  static const int maxIconNameLength = 50;
+  static const int maxPopularServices = 20;
+  static const String defaultIconName = 'tools';
+
+  static const List<String> selectableIcons = [
+    'tools',
+    'ac_unit',
+    'plumbing',
+    'bolt',
+    'appliance',
+    'cleaning',
+    'build',
+  ];
+
+  static CategoryInputError? checkName(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return CategoryInputError.required;
+    if (trimmed.length > maxNameLength) return CategoryInputError.tooLong;
+    return null;
+  }
+
+  static CategoryInputError? checkDescription(String? raw) {
+    final trimmed = raw?.trim() ?? '';
+    if (trimmed.isEmpty) return CategoryInputError.required;
+    if (trimmed.length > maxDescriptionLength) return CategoryInputError.tooLong;
+    return null;
+  }
+
+  static ({
+    String name,
+    String description,
+    String iconName,
+    List<String> popularServices,
+  }) validateCreateInput({
+    required String name,
+    required String description,
+    required String iconName,
+    required List<String> popularServices,
+    required UserModel? actor,
+  }) {
+    if (actor == null || !actor.isAdmin || !actor.isActive) {
+      throw UnauthorizedCategoryManagementException(
+        userId: actor?.id,
+        role: actor?.role.value,
+      );
+    }
+
+    final nameError = checkName(name);
+    if (nameError == CategoryInputError.required) {
+      throw const InvalidCategoryException('Category name is required.');
+    }
+    if (nameError == CategoryInputError.tooLong) {
+      throw const InvalidCategoryException(
+        'Category name exceeds $maxNameLength characters.',
+      );
+    }
+
+    final descriptionError = checkDescription(description);
+    if (descriptionError == CategoryInputError.required) {
+      throw const InvalidCategoryException('Category description is required.');
+    }
+    if (descriptionError == CategoryInputError.tooLong) {
+      throw const InvalidCategoryException(
+        'Category description exceeds $maxDescriptionLength characters.',
+      );
+    }
+
+    final cleanIcon = iconName.trim();
+    if (cleanIcon.isEmpty ||
+        cleanIcon.length > maxIconNameLength ||
+        cleanIcon.contains('/')) {
+      throw const InvalidCategoryException('Invalid category icon.');
+    }
+
+    final cleanPopular = popularServices
+        .map((service) => service.trim())
+        .where((service) => service.isNotEmpty)
+        .toList(growable: false);
+    if (cleanPopular.length > maxPopularServices) {
+      throw const InvalidCategoryException(
+        'Too many popular service tags.',
+      );
+    }
+
+    return (
+      name: name.trim(),
+      description: description.trim(),
+      iconName: cleanIcon,
+      popularServices: cleanPopular,
+    );
+  }
+
+  static bool hasDuplicateName(
+    String trimmedName,
+    Iterable<CategoryModel> existing,
+  ) {
+    final target = trimmedName.trim().toLowerCase();
+    return existing.any((c) => c.name.trim().toLowerCase() == target);
+  }
+
+  static String buildUniqueCategoryId(
+    String trimmedName, {
+    required Iterable<String> existingIds,
+    String? fallbackToken,
+  }) {
+    final asciiSlug = trimmedName
+        .trim()
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+
+    final rawBase = asciiSlug.isNotEmpty
+        ? 'cat-$asciiSlug'
+        : 'cat-${fallbackToken ?? DateTime.now().microsecondsSinceEpoch}';
+
+    const maxBaseLen = maxIdLength - 6; // Room for collision suffix like '-9999'
+    var base = rawBase.length > maxBaseLen
+        ? rawBase.substring(0, maxBaseLen).replaceAll(RegExp(r'-+$'), '')
+        : rawBase;
+    if (base.isEmpty || base == 'cat') {
+      base = 'cat-${fallbackToken ?? DateTime.now().microsecondsSinceEpoch}';
+      if (base.length > maxBaseLen) base = base.substring(0, maxBaseLen);
+    }
+
+    final used = existingIds.toSet();
+    if (!used.contains(base)) return base;
+
+    var suffix = 2;
+    while (true) {
+      final tag = '-$suffix';
+      final prefixLimit = maxIdLength - tag.length;
+      final prefix = base.length > prefixLimit
+          ? base.substring(0, prefixLimit).replaceAll(RegExp(r'-+$'), '')
+          : base;
+      final candidate = '$prefix$tag';
+      if (!used.contains(candidate)) return candidate;
+      suffix++;
+    }
+  }
+}
+
+/// Contract for category retrieval, search, and catalog creation operations.
+///
+/// Corresponds to US-09 (SCRUM-41) and ADM-4 (SCRUM-96).
 abstract class ICategoryService {
   /// Fetches all active service categories.
   Future<List<CategoryModel>> getCategories();
@@ -13,6 +203,15 @@ abstract class ICategoryService {
   /// Searches categories by query term (matches name or description).
   Future<List<CategoryModel>> searchCategories(String query);
 
+  /// Creates and activates a new service category in the catalog (`ADM-4` / `SCRUM-96`).
+  Future<CategoryModel> createCategory({
+    required String name,
+    required String description,
+    String iconName = CategoryValidation.defaultIconName,
+    List<String> popularServices = const [],
+    required UserModel? actor,
+  });
+
   /// Seeds initial service categories into database if empty.
   Future<void> seedInitialCategories();
 }
@@ -22,7 +221,8 @@ class CategoryService implements ICategoryService {
   final List<CategoryModel> _categories;
 
   CategoryService({List<CategoryModel>? initialCategories})
-      : _categories = initialCategories ?? defaultCategories;
+      : _categories =
+            List<CategoryModel>.from(initialCategories ?? defaultCategories);
 
   /// Default categories tailored for Phnom Penh home services per ServicePilot specifications.
   static final List<CategoryModel> defaultCategories = [
@@ -115,6 +315,43 @@ class CategoryService implements ICategoryService {
       );
       return matchName || matchDesc || matchServices;
     }).toList();
+  }
+
+  @override
+  Future<CategoryModel> createCategory({
+    required String name,
+    required String description,
+    String iconName = CategoryValidation.defaultIconName,
+    List<String> popularServices = const [],
+    required UserModel? actor,
+  }) async {
+    final validated = CategoryValidation.validateCreateInput(
+      name: name,
+      description: description,
+      iconName: iconName,
+      popularServices: popularServices,
+      actor: actor,
+    );
+
+    if (CategoryValidation.hasDuplicateName(validated.name, _categories)) {
+      throw DuplicateCategoryException(validated.name);
+    }
+
+    final id = CategoryValidation.buildUniqueCategoryId(
+      validated.name,
+      existingIds: _categories.map((cat) => cat.id),
+    );
+    final created = CategoryModel(
+      id: id,
+      name: validated.name,
+      description: validated.description,
+      iconName: validated.iconName,
+      providerCount: 0,
+      isActive: true,
+      popularServices: validated.popularServices,
+    );
+    _categories.add(created);
+    return created;
   }
 
   @override

@@ -811,5 +811,37 @@
   "companyInviteTechnicianCreated": "Activation link created! Share this link with the technician (or open it after signing out to test).",
   "companyInviteTechnicianCopyLink": "Copy Link",
   "companyInviteTechnicianCopied": "Activation link copied to clipboard.",
-  "companyInviteTechnicianError": "Could not create invite. Make sure your company is verified and try again."
+  "companyInviteTechnicianError": "Could not create invite. Make sure your company is verified and try again.",
+
+  "@_ADMIN_CATEGORIES": {},
+  "adminAddCategoryTitle": "Add service category",
+  "adminAddCategorySubtitle": "Create an active repair category so homeowners can find related services.",
+  "adminCategoryNameLabel": "Category name",
+  "adminCategoryNameHint": "Example: Pest Control",
+  "adminCategoryNameRequired": "Enter a category name.",
+  "adminCategoryNameTooLong": "Use 100 characters or fewer for the category name.",
+  "adminCategoryDescriptionLabel": "Description",
+  "adminCategoryDescriptionHint": "Example: Termite treatment, rodent control, and home spraying",
+  "adminCategoryDescriptionRequired": "Enter a category description.",
+  "adminCategoryDescriptionTooLong": "Use 500 characters or fewer for the description.",
+  "adminCategoryIconLabel": "Category icon",
+  "adminCategoryIconTools": "Handyman & Locks",
+  "adminCategoryIconAc": "Air Conditioning",
+  "adminCategoryIconPlumbing": "Plumbing",
+  "adminCategoryIconElectrical": "Electrical",
+  "adminCategoryIconAppliance": "Appliances",
+  "adminCategoryIconCleaning": "Cleaning",
+  "adminCategoryIconGeneral": "General Repair",
+  "adminAddCategorySubmit": "Save category",
+  "adminAddCategorySuccessTitle": "Category saved",
+  "adminAddCategorySuccessMessage": "{name} is now active and visible in homeowner service discovery.",
+  "@adminAddCategorySuccessMessage": {
+    "placeholders": {
+      "name": {"type": "String"}
+    }
+  },
+  "adminAddCategoryDone": "Back to admin dashboard",
+  "adminAddCategoryDuplicate": "A category with that name already exists.",
+  "adminAddCategoryDenied": "Only active Platform Admins can add service categories.",
+  "adminAddCategoryError": "Could not save the category. Check your connection and try again."
 }
