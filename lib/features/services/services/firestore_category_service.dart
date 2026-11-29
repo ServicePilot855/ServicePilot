@@ -1,6 +1,7 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:service_pilot/features/auth/models/user_model.dart';
 import 'package:service_pilot/features/services/models/category_model.dart';
 import 'package:service_pilot/features/services/services/category_service.dart';
 
@@ -9,14 +10,24 @@ import 'package:service_pilot/features/services/services/category_service.dart';
 /// Features:
 /// - Fetches live service categories from Firestore `/categories`.
 /// - Supports searching categories across titles, descriptions, and popular service tags.
-/// - Resilient development fallback: seamlessly returns [CategoryService.defaultCategories]
+/// - Supports authorized admin category creation (`ADM-4` / `SCRUM-96`).
+/// - Resilient development fallback: seamlessly serves [_localCategories]
 ///   if the cloud database is empty or offline, preventing application crashes.
 /// - Provides [seedInitialCategories] to batch-seed categories to Firestore.
 class FirestoreCategoryService implements ICategoryService {
   final FirebaseFirestore? _injectedFirestore;
+  final List<CategoryModel> _localCategories;
 
-  FirestoreCategoryService({FirebaseFirestore? firestore})
-      : _injectedFirestore = firestore;
+  FirestoreCategoryService({
+    FirebaseFirestore? firestore,
+    List<CategoryModel>? initialCategories,
+  })  : _injectedFirestore = firestore,
+        _localCategories = List<CategoryModel>.from(
+          initialCategories ?? CategoryService.defaultCategories,
+        );
+
+  bool get _hasFirestore =>
+      _injectedFirestore != null || Firebase.apps.isNotEmpty;
 
   FirebaseFirestore get _firestore =>
       _injectedFirestore ?? FirebaseFirestore.instance;
@@ -25,7 +36,7 @@ class FirestoreCategoryService implements ICategoryService {
 
   @override
   Future<List<CategoryModel>> getCategories() async {
-    if (Firebase.apps.isNotEmpty) {
+    if (_hasFirestore) {
       try {
         final querySnapshot = await _firestore
             .collection(collectionName)
@@ -43,18 +54,17 @@ class FirestoreCategoryService implements ICategoryService {
       }
     }
 
-    // Resilient fallback to default Phnom Penh categories
+    // Resilient fallback to local/default Phnom Penh categories
     return List.unmodifiable(
-      CategoryService.defaultCategories.where((cat) => cat.isActive),
+      _localCategories.where((cat) => cat.isActive),
     );
   }
 
   @override
   Future<CategoryModel?> getCategoryById(String id) async {
-    if (Firebase.apps.isNotEmpty) {
+    if (_hasFirestore) {
       try {
-        final doc =
-            await _firestore.collection(collectionName).doc(id).get();
+        final doc = await _firestore.collection(collectionName).doc(id).get();
         if (doc.exists) {
           return CategoryModel.fromFirestore(doc);
         }
@@ -65,8 +75,7 @@ class FirestoreCategoryService implements ICategoryService {
     }
 
     try {
-      return CategoryService.defaultCategories
-          .firstWhere((cat) => cat.id == id && cat.isActive);
+      return _localCategories.firstWhere((cat) => cat.id == id && cat.isActive);
     } catch (_) {
       return null;
     }
@@ -92,8 +101,88 @@ class FirestoreCategoryService implements ICategoryService {
   }
 
   @override
+  Future<CategoryModel> createCategory({
+    required String name,
+    required String description,
+    String iconName = CategoryValidation.defaultIconName,
+    List<String> popularServices = const [],
+    required UserModel? actor,
+  }) async {
+    final validated = CategoryValidation.validateCreateInput(
+      name: name,
+      description: description,
+      iconName: iconName,
+      popularServices: popularServices,
+      actor: actor,
+    );
+
+    if (_hasFirestore) {
+      final snapshot = await _firestore.collection(collectionName).get();
+      final existingDocs =
+          snapshot.docs.map((doc) => CategoryModel.fromFirestore(doc)).toList();
+
+      if (CategoryValidation.hasDuplicateName(validated.name, existingDocs)) {
+        throw DuplicateCategoryException(validated.name);
+      }
+
+      final id = CategoryValidation.buildUniqueCategoryId(
+        validated.name,
+        existingIds: existingDocs.map((c) => c.id),
+      );
+      final created = CategoryModel(
+        id: id,
+        name: validated.name,
+        description: validated.description,
+        iconName: validated.iconName,
+        providerCount: 0,
+        isActive: true,
+        popularServices: validated.popularServices,
+      );
+
+      final docRef = _firestore.collection(collectionName).doc(id);
+      await docRef.set({
+        ...created.toMap(),
+        'createdAt': FieldValue.serverTimestamp(),
+        'updatedAt': FieldValue.serverTimestamp(),
+      });
+
+      _upsertLocalCategory(created);
+      return created;
+    }
+
+    if (CategoryValidation.hasDuplicateName(validated.name, _localCategories)) {
+      throw DuplicateCategoryException(validated.name);
+    }
+
+    final id = CategoryValidation.buildUniqueCategoryId(
+      validated.name,
+      existingIds: _localCategories.map((c) => c.id),
+    );
+    final created = CategoryModel(
+      id: id,
+      name: validated.name,
+      description: validated.description,
+      iconName: validated.iconName,
+      providerCount: 0,
+      isActive: true,
+      popularServices: validated.popularServices,
+    );
+    _upsertLocalCategory(created);
+    return created;
+  }
+
+  void _upsertLocalCategory(CategoryModel category) {
+    final idx = _localCategories.indexWhere((c) => c.id == category.id);
+    if (idx != -1) {
+      _localCategories[idx] = category;
+    } else {
+      _localCategories.add(category);
+    }
+  }
+
+  @override
   Future<void> seedInitialCategories() async {
-    if (Firebase.apps.isEmpty) return;
+    if (!_hasFirestore) return;
 
     try {
       final batch = _firestore.batch();

@@ -180,6 +180,13 @@ service cloud.firestore {
         );
     }
 
+    // Require admin authority and, when a /users profile exists, an active account status
+    function isActiveAdmin() {
+      return isAdmin() &&
+        (!exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.status == 'active');
+    }
+
     // Validate map key restrictions: ensure only declared fields are stored
     function hasOnlyAllowedFields(data, fields) {
       return data.keys().hasOnly(fields);
@@ -366,9 +373,15 @@ service cloud.firestore {
         ]) &&
         hasRequiredFields(data, ['id', 'name', 'description', 'iconName', 'isActive']) &&
         data.id is string && data.id.size() >= 1 && data.id.size() <= 50 &&
+        data.id != '.' && data.id != '..' &&
+        !data.id.matches('(?s).*[/].*') &&
+        data.id.matches('(?s).*\\S.*') &&
         data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+        data.name.matches('(?s).*\\S.*') &&
         data.description is string && data.description.size() >= 1 && data.description.size() <= 500 &&
+        data.description.matches('(?s).*\\S.*') &&
         data.iconName is string && data.iconName.size() >= 1 && data.iconName.size() <= 50 &&
+        data.iconName.matches('(?s).*\\S.*') &&
         data.isActive is bool &&
         (!('providerCount' in data) || (data.providerCount is number && data.providerCount >= 0)) &&
         (!('popularServices' in data) || (data.popularServices is list && data.popularServices.size() <= 20)) &&
@@ -747,18 +760,18 @@ service cloud.firestore {
       // Read: Public read for all users (including unauthenticated visitors)
       allow read: if true;
 
-      // Create: Platform admin only
-      allow create: if isAdmin() &&
+      // Create: Active platform admin only
+      allow create: if isActiveAdmin() &&
                        isValidCategory(request.resource.data) &&
                        request.resource.data.id == categoryId;
 
-      // Update: Platform admin only
-      allow update: if isAdmin() &&
+      // Update: Active platform admin only
+      allow update: if isActiveAdmin() &&
                        isValidCategory(request.resource.data) &&
                        areImmutableFieldsUnchanged(['id', 'createdAt']);
 
-      // Delete: Platform admin only
-      allow delete: if isAdmin();
+      // Delete: Active platform admin only
+      allow delete: if isActiveAdmin();
     }
 
     // ===============================================================

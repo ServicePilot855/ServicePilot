@@ -3667,6 +3667,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Could not create invite. Make sure your company is verified and try again.'**
   String get companyInviteTechnicianError;
+
+  /// No description provided for @adminAddCategoryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Add service category'**
+  String get adminAddCategoryTitle;
+
+  /// No description provided for @adminAddCategorySubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an active repair category so homeowners can find related services.'**
+  String get adminAddCategorySubtitle;
+
+  /// No description provided for @adminCategoryNameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category name'**
+  String get adminCategoryNameLabel;
+
+  /// No description provided for @adminCategoryNameHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: Pest Control'**
+  String get adminCategoryNameHint;
+
+  /// No description provided for @adminCategoryNameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a category name.'**
+  String get adminCategoryNameRequired;
+
+  /// No description provided for @adminCategoryNameTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 100 characters or fewer for the category name.'**
+  String get adminCategoryNameTooLong;
+
+  /// No description provided for @adminCategoryDescriptionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Description'**
+  String get adminCategoryDescriptionLabel;
+
+  /// No description provided for @adminCategoryDescriptionHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Example: Termite treatment, rodent control, and home spraying'**
+  String get adminCategoryDescriptionHint;
+
+  /// No description provided for @adminCategoryDescriptionRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a category description.'**
+  String get adminCategoryDescriptionRequired;
+
+  /// No description provided for @adminCategoryDescriptionTooLong.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 500 characters or fewer for the description.'**
+  String get adminCategoryDescriptionTooLong;
+
+  /// No description provided for @adminCategoryIconLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Category icon'**
+  String get adminCategoryIconLabel;
+
+  /// No description provided for @adminCategoryIconTools.
+  ///
+  /// In en, this message translates to:
+  /// **'Handyman & Locks'**
+  String get adminCategoryIconTools;
+
+  /// No description provided for @adminCategoryIconAc.
+  ///
+  /// In en, this message translates to:
+  /// **'Air Conditioning'**
+  String get adminCategoryIconAc;
+
+  /// No description provided for @adminCategoryIconPlumbing.
+  ///
+  /// In en, this message translates to:
+  /// **'Plumbing'**
+  String get adminCategoryIconPlumbing;
+
+  /// No description provided for @adminCategoryIconElectrical.
+  ///
+  /// In en, this message translates to:
+  /// **'Electrical'**
+  String get adminCategoryIconElectrical;
+
+  /// No description provided for @adminCategoryIconAppliance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appliances'**
+  String get adminCategoryIconAppliance;
+
+  /// No description provided for @adminCategoryIconCleaning.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning'**
+  String get adminCategoryIconCleaning;
+
+  /// No description provided for @adminCategoryIconGeneral.
+  ///
+  /// In en, this message translates to:
+  /// **'General Repair'**
+  String get adminCategoryIconGeneral;
+
+  /// No description provided for @adminAddCategorySubmit.
+  ///
+  /// In en, this message translates to:
+  /// **'Save category'**
+  String get adminAddCategorySubmit;
+
+  /// No description provided for @adminAddCategorySuccessTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Category saved'**
+  String get adminAddCategorySuccessTitle;
+
+  /// No description provided for @adminAddCategorySuccessMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is now active and visible in homeowner service discovery.'**
+  String adminAddCategorySuccessMessage(String name);
+
+  /// No description provided for @adminAddCategoryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to admin dashboard'**
+  String get adminAddCategoryDone;
+
+  /// No description provided for @adminAddCategoryDuplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'A category with that name already exists.'**
+  String get adminAddCategoryDuplicate;
+
+  /// No description provided for @adminAddCategoryDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Only active Platform Admins can add service categories.'**
+  String get adminAddCategoryDenied;
+
+  /// No description provided for @adminAddCategoryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the category. Check your connection and try again.'**
+  String get adminAddCategoryError;
 }
 
 class _AppLocalizationsDelegate

@@ -6,6 +6,7 @@ import 'package:service_pilot/core/auth/auth_provider.dart';
 import 'package:service_pilot/core/auth/auth_state.dart';
 import 'package:service_pilot/core/constants/app_roles.dart';
 import 'package:service_pilot/features/admin/screens/admin_account_lookup_screen.dart';
+import 'package:service_pilot/features/admin/screens/admin_add_category_screen.dart';
 import 'package:service_pilot/features/admin/screens/provider_review_screen.dart';
 import 'package:service_pilot/features/admin/screens/admin_pending_providers_screen.dart';
 import 'package:service_pilot/features/auth/screens/splash_screen.dart';
@@ -121,7 +122,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return authState.user.role.homeRoute;
       }
       if (isAuthenticated &&
-          state.matchedLocation == AdminAccountLookupScreen.path &&
+          (state.matchedLocation == AdminAccountLookupScreen.path ||
+              state.matchedLocation == AdminAddCategoryScreen.path) &&
           !authState.user.isActive) {
         return authState.user.role.homeRoute;
       }
@@ -414,6 +416,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AdminAccountLookupScreen.path,
         builder: (_, __) => const AdminAccountLookupScreen(),
+      ),
+      GoRoute(
+        path: AdminAddCategoryScreen.path,
+        builder: (_, __) => const AdminAddCategoryScreen(),
       ),
 
       // ── Protected home routes ─────────────────────────────────────────

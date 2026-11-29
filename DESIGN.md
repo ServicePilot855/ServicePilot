@@ -327,6 +327,10 @@ A company technician's home lists the jobs assigned to them (TECHJOB-1). The [jo
 
 [Job details](lib/features/bookings/screens/technician_job_detail_screen.dart) at `/technician/jobs/:bookingId` uses the provider detail layout: the service title as the page header, the status badge, then one flat card of label-over-value rows for the appointment, service address, service and problem description. Technicians don't see the price or the homeowner's details. Only Assigned and In Progress jobs open. A job that isn't the technician's own active job shows a neutral **unavailable** notice and nothing from the booking. Only company technicians can open `/technician/jobs`.
 
+## Platform administration
+
+Active Platform Admins open catalog and support tools from [Platform Admin Dashboard](lib/shared/home/admin_home.dart) via secondary outlined actions (`SpSecondaryButton`). [Add service category](lib/features/admin/screens/admin_add_category_screen.dart) at `/admin/categories/new` follows [Find an account](lib/features/admin/screens/admin_account_lookup_screen.dart): a white `SpFlowPage` with `SpPageHeader`, flat `SpTextField` inputs for category name (up to 100 characters) and description (up to 500 characters), selectable icon chips defaulting to `tools`, an inline `danger` `SpNotice` for submission errors, one pinned primary **Save category** button, and a `success` `showSpResultSheet` on save before returning to `/home/admin`. Inactive or non-admin accounts are redirected or shown a `danger` `SpStatusHero` with no form access.
+
 ## Reviewing UI changes
 
 1. Start from the closest implemented screen. Reuse its `AppTheme` tokens and shared widgets. If a new pattern is needed, document it here with the same change and check any other screens that use the affected theme or component.

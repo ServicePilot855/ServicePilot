@@ -2086,4 +2086,89 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get companyInviteTechnicianError =>
       'Could not create invite. Make sure your company is verified and try again.';
+
+  @override
+  String get adminAddCategoryTitle => 'Add service category';
+
+  @override
+  String get adminAddCategorySubtitle =>
+      'Create an active repair category so homeowners can find related services.';
+
+  @override
+  String get adminCategoryNameLabel => 'Category name';
+
+  @override
+  String get adminCategoryNameHint => 'Example: Pest Control';
+
+  @override
+  String get adminCategoryNameRequired => 'Enter a category name.';
+
+  @override
+  String get adminCategoryNameTooLong =>
+      'Use 100 characters or fewer for the category name.';
+
+  @override
+  String get adminCategoryDescriptionLabel => 'Description';
+
+  @override
+  String get adminCategoryDescriptionHint =>
+      'Example: Termite treatment, rodent control, and home spraying';
+
+  @override
+  String get adminCategoryDescriptionRequired =>
+      'Enter a category description.';
+
+  @override
+  String get adminCategoryDescriptionTooLong =>
+      'Use 500 characters or fewer for the description.';
+
+  @override
+  String get adminCategoryIconLabel => 'Category icon';
+
+  @override
+  String get adminCategoryIconTools => 'Handyman & Locks';
+
+  @override
+  String get adminCategoryIconAc => 'Air Conditioning';
+
+  @override
+  String get adminCategoryIconPlumbing => 'Plumbing';
+
+  @override
+  String get adminCategoryIconElectrical => 'Electrical';
+
+  @override
+  String get adminCategoryIconAppliance => 'Appliances';
+
+  @override
+  String get adminCategoryIconCleaning => 'Cleaning';
+
+  @override
+  String get adminCategoryIconGeneral => 'General Repair';
+
+  @override
+  String get adminAddCategorySubmit => 'Save category';
+
+  @override
+  String get adminAddCategorySuccessTitle => 'Category saved';
+
+  @override
+  String adminAddCategorySuccessMessage(String name) {
+    return '$name is now active and visible in homeowner service discovery.';
+  }
+
+  @override
+  String get adminAddCategoryDone => 'Back to admin dashboard';
+
+  @override
+  String get adminAddCategoryDuplicate =>
+      'A category with that name already exists.';
+
+  @override
+  String get adminAddCategoryDenied =>
+      'Only active Platform Admins can add service categories.';
+
+  @override
+  String get adminAddCategoryError =>
+      'Could not save the category. Check your connection and try again.';
 }
